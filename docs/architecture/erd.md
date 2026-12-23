@@ -148,8 +148,8 @@ erDiagram
         uuid lab_id FK
         varchar patient_number UK
         text name
-        text age
         date date_of_birth
+        boolean is_birth_date_estimated
         smallint sex "0=M 1=F 2=O"
         varchar phone
         text address
@@ -369,8 +369,8 @@ Table patients {
   lab_id uuid [not null, ref: > labs.id]
   patient_number varchar(50) [not null]
   name text [not null]
-  age text
   date_of_birth date
+  is_birth_date_estimated boolean [not null, default: false]
   sex smallint [default: 0, note: '0=MALE, 1=FEMALE, 2=OTHER']
   phone varchar(20)
   address text
@@ -399,6 +399,7 @@ Table reports {
   results_entered_at timestamptz
   finalized_at timestamptz
   finalized_by uuid [ref: > profiles.id, note: 'Who signed (finalize or last amend)']
+  signed_patient jsonb [note: 'Patient details as printed when signed']
   signed_panels jsonb [note: 'Panels as printed when signed']
   delivered_at timestamptz
   remarks text

@@ -3,21 +3,20 @@
 Read this at the start of every session, on any computer. Update it at the end of every task.
 Keep it short and current: rewrite sections, and keep only the last ~10 session log entries.
 
-_Last updated: 2026-12-23 (session 17)_
+_Last updated: 2026-12-23 (session 21)_
 
 ## Where we are
 
 - **Stage:** product mostly built (~70k lines across 4 apps), with **zero paying customers**. Next goal: launch and sell.
-- **Current work:** improving the lab app in small steps, one at a time (Next steps 0). All three web apps have the
-  new folder structure, but the insides of reports and the marketing site still need work. Findings: `docs/refactoring-backlog.md`.
+- **Current work:** improving the lab app in small steps, one at a time (Next steps 0). All three web apps follow the
+  frontend standard; what remains there is testing and the founder's items. Findings: `docs/refactoring-backlog.md`.
 - **Rules:** `CLAUDE.md`, which the founder keeps extending.
 
 ## Verified
 
-- **On the current code (2026-12-23):** `labOS-service`: 223 unit tests, `tsc`, lint. `labOS-app`: 74 tests, `tsc`,
-  lint (1 known warning).
+- **On the current code (2026-12-23):** `labOS-service`: 279 unit tests, `tsc`, lint. `labOS-app`: 105 tests, `tsc`,
+  lint (1 known warning), production build. `labOS-admin`, `labOS-web`: `tsc`, lint, production build. Migrations and seed run on an empty local database.
 - **Before session 17's changes:** backend build, the end-to-end script 61/61, and sign-in, result entry, signing, the PDF and the patient page in a browser.
-- `labOS-admin`, `labOS-web`: only `tsc` and lint. No production build of any web app since the rewrite.
 
 ## Local development
 
@@ -33,7 +32,7 @@ data; it is rebuilt at launch, and Claude advised pausing it until then (founder
 
 ## Not yet verified
 
-- **Session 17 in a browser:** the split result entry form (Enter, Ctrl+S, Ctrl+Enter), the worklist's status and buttons, the new PDF flags.
+- **Sessions 17 to 21 in a browser:** ranges by age in the test editor, on entry, print, PDF and patient page, date of birth at registration, sign-up, sign-in, the split worklist, test picker and team list, live events, the critical result alert, critical limits in the test editor, the split result entry form (Enter, Ctrl+S, Ctrl+Enter), the worklist's status and buttons, the new PDF flags.
 - **Everything else changed in session 14**, which is nearly every screen of the three web apps, and the new backend behaviour in the admin
   actions (B-059 to B-061), which has no tests yet.
 - Any claim in `docs/product/FEATURE_INVENTORY.md` (written by an AI, which overstates status).
@@ -64,14 +63,19 @@ data; it is rebuilt at launch, and Claude advised pausing it until then (founder
    1. Done: reading typed results (B-064).
    2. Done: range checker with one checker per range type (Strategy); the PDF of a panel without results (B-065).
    3. Done: one table of what each report status allows, the result entry form split, critical results in the PDF (B-066, B-067).
-   4. Live events and result inputs: Registry.
-   5. Moved to 0a: testing the main flow. 6. Review the other lab app modules. 7. Admin panel, then the marketing site.
-   8. Pattern rules in the frontend skill, the founder's newer rules in `CLAUDE.md`, a check that copied files stay equal.
+   4. Done: live events in one typed table (Registry). Result inputs stay a simple choice: only two kinds exist.
+   4a. Done: critical-result alert to clinical staff (B-062). 4b. Done: critical limits in the test editor (B-069).
+   5. Done: age step 1 (B-071; local database recreated), review of the remaining lab app modules, the admin panel and the marketing site,
+      pattern rules in the frontend skill, `scripts/check-shared-files.py`. **The frontend refactoring plan is finished** (this last review read the largest files, not every file).
+   6. **In progress: ranges by age** (B-070). Done: step 1 (age), step 2 (the backend chooses the range; built-in ranges from 18 years),
+      step 3 (editing them in the test editor, with a warning for ages without a range), step 4 (children's
+      part of the review sheet). **Waiting for a pathologist;** the approved numbers then go into the built-in tests.
 0a. **Complete test of the whole product** (founder's plan: one test at the end). Unit tests and builds of all four repos; tests for B-059 to
    B-061; the end-to-end script; then every flow in a browser: signup, setup, invite link, register, results, sign, print,
    patient link, bills, collections, send-outs, doctors, plans, admin panel, marketing site.
    Before it: restart local Supabase (new redirect URLs) and set `NEXT_PUBLIC_API_URL` in `labOS-app/.env` to the local backend.
-0b. **Founder, before any lab is charged:** real company name, address, GSTIN, PAN and bank details (B-057); whether prices include GST
+0b. **Founder: a pathologist must fill in both parts of `docs/product/critical-limits-for-review.md`** (adults, children) before a real lab relies on critical alerts (B-069).
+   **Before any lab is charged:** real company name, address, GSTIN, PAN and bank details (B-057); whether prices include GST
    (B-058); the real WhatsApp number in `labOS-web/.env` (W-005); legal pages (W-006). Then enforce plan limits (B-056).
 0c. **Cloud project:** pause it, or run `scripts/lock-down-public-tables.sql` there (B-054). At launch, rebuild its database from
    the migrations; confirm once more before deleting its test data.
@@ -92,6 +96,12 @@ data; it is rebuilt at launch, and Claude advised pausing it until then (founder
 
 ## Session log
 
+- **2026-12-23 (21):** Age step 1 (B-071). Finished the frontend refactoring plan: lab app leftovers, marketing site, pattern rules, copy check.
+  Ranges by age, steps 2 and 3: chosen by the backend for each report, edited in the test editor.
+  Step 4: children's part of the pathologist's sheet, from two hospitals' documents.
+- **2026-12-23 (20):** Critical limits can be set in the test editor; review sheet for the pathologist from three published lists. Found B-070.
+- **2026-12-23 (19):** Critical results alert the lab's clinical staff when saved or corrected (B-062). Found B-069.
+- **2026-12-23 (18):** Founder committed and pushed all five repos. Step 4 done: live events table, removed dropdown choices stay visible (B-068).
 - **2026-12-23 (17):** Step 3 done: report status rules in one file, result entry form split (284 to 93 lines), PDF prints the direction and
   critical results (B-066), no sending of unsigned reports from the worklist (B-067).
 - **2026-12-23 (16):** Fixed the PDF for panels and tests without results, with a warning before signing (B-065). Step 2 done: range checker split by
@@ -106,17 +116,3 @@ data; it is rebuilt at launch, and Claude advised pausing it until then (founder
 - **2026-12-23 (12):** "Fix everything" batch. Signed reports keep their own copy (B-016); send-out results reach the patient (B-043);
   no message is claimed as sent (B-045, B-046); panels, invoices and signatures work (they did not before: B-047, A-026,
   B-052). Removed invented blood groups, trends, margins and cold-chain data (A-024 to A-029). Rows B-047 to B-053, A-024 to A-031.
-- **2026-12-23 (11):** Finished the settings + auth pilot. Fixed the 4 type errors, whose cause was invented staff fields.
-  Browser testing found and fixed: a dashboard that failed for every lab (B-040), password reset (A-018), false NABL
-  claims on receipts (A-016), settings that said "Saved" without saving (A-017) and `+91` numbers refused in
-  onboarding. Then secured the patient link: real lab name, no private details, no unsigned reports, 90-day
-  expiry (B-038, B-041, B-042). A failed WhatsApp message is no longer recorded as sent (B-044); B-045 is still open.
-- **2026-12-22 (10):** Frontend refactor to residency-frontend conventions started (see Next steps 0). Stopped
-  mid-module by the founder; labOS-app type check currently fails (4 known errors, cause recorded).
-- **2026-12-22 (9):** Founder rule 10: edit existing migrations during development (two new ones folded in). Local
-  Supabase stack set up; `.env` files point at it. End-to-end smoke test (29/29) found and fixed B-036 (re-inviting a
-  pending email overwrote their profile, across labs) and added the registration number to the PDF.
-- **2026-12-22 (8):** Fixed staff invites (B-032: one-time link shared by copy/WhatsApp, set-password page), app role
-  from the backend profile (A-010), and who signed each report (B-015: `finalized_by`, no guessed signer). Found and
-  fixed A-013 (callback cookie name: link sign-ins landed signed out; open redirect). Confirmed the `pathiq-admin` repo
-  is public, so the leaked key is readable by anyone. Added `APP_PUBLIC_URL` to local `.env`.

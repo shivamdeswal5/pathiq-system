@@ -30,6 +30,53 @@ Its purpose is honest review later: what did we expect, what actually happened, 
 
 ---
 
+### 2026-12-23 — The backend chooses the range for the patient's age; built-in ranges are for adults only
+- Status: Active
+- Area: clinical safety, data model
+- Decision: a fourth kind of range, `by_age`, lists limits by age and sex. `Report.printedPanels()` keeps only the one that fits the patient
+  on the day of the sample, so entry, signing, PDF, alerts and the patient's page use the same. Built-in number ranges start at 18 years.
+  No fitting range means "Not checked", never the adult range. Overlapping ages are refused.
+- Why: children were compared with adult values. A missing flag is visible; a wrong one is trusted.
+- Alternatives considered: choosing the range in the app as well (the rule would exist twice, and the patient's link would need the exact age).
+- Cost: children get no flags and no critical alerts until step 4. Staff see "Not checked" beside each result.
+- How we'll know / review on: the pathologist's answers for children (B-070, step 4).
+- Docs updated: `data-model.md`, `critical-limits-for-review.md`, `refactoring-backlog.md`, `panels.openapi.yaml`.
+
+### 2026-12-23 — Patients have a date of birth, and a signed report keeps its own patient details
+- Status: Active
+- Area: clinical safety, data model
+- Decision: the text column `patients.age` is replaced by `date_of_birth` and `is_birth_date_estimated`. Ages are worked out on the sample day.
+  `reports.signed_patient` locks name, number, sex and age at signing. Next: normal ranges by age and sex; no matching range means "Not checked".
+- Why: a saved age never grows, so a baby would stay a baby, and ranges by age would be wrong.
+- Alternatives considered: requiring a date of birth (many walk-in patients only know their age).
+- Expected result: a child's second visit shows the right age without anyone retyping it.
+- How we'll know / review on: the pilot lab's returning children.
+- Docs updated: `refactoring-backlog.md` (B-070 to B-072). Also `data-model.md` and `erd.md`.
+
+### 2026-12-23 — Each lab sets its own critical limits; built-in ones wait for a pathologist
+- Status: Active
+- Area: clinical safety
+- Decision: the test editor has "critical at or below" and "critical at or above". A limit inside the normal range is refused. The built-in
+  numbers stay as they are until a pathologist fills in `docs/product/critical-limits-for-review.md`.
+- Why: published lists differ between hospitals, and the choice is a medical one.
+- Alternatives considered: putting the Royal College numbers in at once (nobody qualified has approved them for our labs).
+- Expected result: the pilot lab's pathologist approves a list in one sitting.
+- How we'll know / review on: before the first real lab relies on alerts.
+- Docs updated: `refactoring-backlog.md` (B-069, B-070).
+
+### 2026-12-23 — A critical result alerts the lab's clinical staff at once
+- Status: Active
+- Area: clinical safety, product
+- Decision: saving or correcting a result beyond the test's critical limits sends a live alert to the owner, pathologists and technicians
+  who have LabOS open. Saving the same value again does not alert.
+- Why: a dangerous result must not wait until someone opens the report. Phlebotomists get none, because they may not open reports.
+- Alternatives considered: the whole lab (shows results to staff without access); pathologists only (a small lab's owner may be the only signer);
+  alerting when signing (too late).
+- Expected result: critical results are noticed within seconds while someone has the app open. It is not a guarantee: nobody is told when the app is
+  closed, and LabOS does not record who saw it.
+- How we'll know / review on: the pilot lab. Then decide on a WhatsApp message and a record of who informed the doctor.
+- Docs updated: `system-design.md` section 13, `refactoring-backlog.md` (B-062, B-069).
+
 ### 2026-12-23 — What a report status allows is written once; critical results are called CRITICAL
 - Status: Active
 - Area: engineering, clinical safety

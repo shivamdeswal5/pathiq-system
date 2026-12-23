@@ -320,7 +320,7 @@ export interface EventMessage<T = any> {
 ### 3. Multi-Tenant Room Isolation (`RealtimeRoomBuilder`)
 Sockets never broadcast globally without tenant scoping. Room names are constructed strictly via `RealtimeRoomBuilder`:
 - `lab:{labId}` — Lab-wide broadcast (new reports, status updates)
-- `lab:{labId}:doctors` — Pathologist-only room (urgent critical alerts)
+- `lab:{labId}:clinical-staff` — Staff who may open reports: owner, pathologist, technician (critical result alerts)
 - `lab:{labId}:phlebotomists` — Phlebotomy staff room (pickup dispatch requests)
 - `user:{userId}` — Direct user channel (personal assignment notifications)
 
@@ -329,7 +329,7 @@ When a client connects to the WebSocket gateway:
 1. Sockets supply their Supabase JWT in `handshake.auth.token` or `handshake.headers.authorization`.
 2. The gateway verifies the token with `SupabaseService.getUserFromToken(token)`.
 3. The gateway fetches the user's `Profile` via `IProfileRepository.findById(userId)`.
-4. Client joins `lab:{labId}` and `user:{userId}`. If `role === PATHOLOGIST`, client also joins `lab:{labId}:doctors`. Unauthenticated connections are disconnected immediately.
+4. Client joins `lab:{labId}` and `user:{userId}`. If the role is in `CLINICAL_STAFF`, client also joins `lab:{labId}:clinical-staff`. Unauthenticated connections are disconnected immediately.
 
 ### 5. In-Process Domain Event Bridging (Zero Latency)
 To avoid the anti-pattern of an internal service making an HTTP round-trip back to itself, domain events are bridged in memory:

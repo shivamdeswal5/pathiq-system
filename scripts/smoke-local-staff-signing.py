@@ -123,7 +123,7 @@ code, panels, _ = call('POST', API + '/panels/templates/seed', {'templateIds': [
 check('owner seeds a panel', code == 201 and panels, f'{code} {panels if code != 201 else ""}')
 panel = panels[0]
 parameter_ids = [p['id'] for s in panel.get('sections', []) for p in s.get('parameters', [])]
-code, patient, _ = call('POST', API + '/patients', {'name': 'Test Patient', 'age': '40', 'sex': 'MALE', 'phone': '9000000009', 'address': 'Private Lane'}, tech)
+code, patient, _ = call('POST', API + '/patients', {'name': 'Test Patient', 'age': '40 YRS', 'sex': 'MALE', 'phone': '9000000009', 'address': 'Private Lane'}, tech)
 check('technician registers a patient', code == 201, f'{code} {patient}')
 code, report, _ = call('POST', API + '/reports', {'patientId': patient['id'], 'panelIds': [panel['id']]}, tech)
 check('technician creates a report', code == 201, f'{code} {report}')

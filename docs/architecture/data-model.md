@@ -87,7 +87,7 @@ Hierarchy: `TestPanel` (Aggregate Root) → `PanelSection` → `PanelParameter`.
 | input_type | smallint | `0` = NUMBER, `1` = TEXT, `2` = DROPDOWN, `3` = GRID |
 | options | jsonb, null | Dropdown choices, e.g. `["Positive", "Negative"]` |
 | method | text, null | Test methodology, e.g. "Cyanmethemoglobin" |
-| normal_range | jsonb, null | Structured JSONB (`type`, `min`, `max`, `male`, `female`, `text`) |
+| normal_range | jsonb, null | `type` is `numeric`, `gender_specific`, `text` or `by_age`. `by_age` holds `ages`: a list of ranges with sex, from, to, normal and critical limits. A report uses only the one that fits its patient |
 | sort_order | integer | Parameter ordering within section |
 
 ### `panel_templates` (Catalog Seed Aggregate)
@@ -134,8 +134,8 @@ Separate entity to preserve longitudinal patient test history across repeat visi
 | lab_id | uuid, FK → labs.id | Tenant scoped |
 | patient_number | varchar(50) | Sequential human-readable ID (e.g. `P-2026-001`) |
 | name | text | Full patient name |
-| age | text, null | e.g. "34" or "34Y 2M" |
-| date_of_birth | date, null | Optional exact DOB for precise pediatric/geriatric normal ranges |
+| date_of_birth | date, null | Ages are always worked out from it, on the day the sample was taken |
+| is_birth_date_estimated | boolean | True when staff typed only an age, such as "5 MOS" |
 | sex | smallint | `0` = MALE, `1` = FEMALE, `2` = OTHER |
 | phone | varchar(20), null | Patient mobile for WhatsApp report delivery |
 | address | text, null | Physical address |
@@ -157,6 +157,7 @@ Separate entity to preserve longitudinal patient test history across repeat visi
 | results_entered_at | timestamptz, null | TAT tracking |
 | finalized_at | timestamptz, null | TAT tracking |
 | finalized_by | uuid, null, FK → profiles.id | Who signed: set on finalize and on amend (the amender signs the corrected report). NULL until signed. In `create-reports-table` |
+| signed_patient | jsonb, null | Copy of the patient's name, number, sex and age at signing. Signed reports print this copy |
 | signed_panels | jsonb, null | Copy of the panels, tests, units and ranges at signing. Signed reports print this copy, not the current panel |
 | delivered_at | timestamptz, null | TAT tracking |
 | remarks | text, null | Pathologist clinical remarks / impression |

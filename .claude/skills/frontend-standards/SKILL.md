@@ -107,6 +107,19 @@ export const useListInvoices = (filter: InvoiceFilter) =>
 - Styling: Tailwind with `cn()`; tokens from `globals.css`. No inline style objects except computed values.
 - Print/PDF/letterhead views may use plain `<img>` (one-line lint disable with the reason).
 
+### Patterns we use (added 2026-12-23)
+
+Use one only where the code already shows the need; two cases are a simple condition, not a pattern.
+
+- **One typed table per status or type**, `Record<Status, {…}>`, holding its words, colours and what it allows. TypeScript then
+  refuses a missing case. No `switch`, and no `status === …` scattered over screens. Examples: `lib/report-status.ts`, `plan-badge`.
+- **Strategy** when each type needs its own logic: one function per type behind one shape. Example: `lib/range-checker.ts`.
+- **Registry** when new kinds keep being added: one entry per kind in one file. Example: the live events table.
+- **Split a list from its row**: the list fetches and holds state, the row gets data and callbacks. Example: `accession-table`.
+- **Logic out of the component**: calculations and filters are pure functions in a file beside it, with a unit test when a wrong
+  answer would hurt someone (results, ages, money).
+- Files copied between the apps must stay equal: change `labOS-app` first, copy, then run `python3 scripts/check-shared-files.py`.
+
 ## 6. Access
 
 - Role checks use `useRBAC()` (`features/auth/hooks/use-rbac.ts`); the role comes from the backend profile and is
