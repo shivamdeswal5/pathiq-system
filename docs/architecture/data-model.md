@@ -12,7 +12,7 @@ This is the schema specification underlying every module in LabOS. Each section 
 ## 1. Conventions Applied to Every Table
 
 - **Primary keys:** UUID (`gen_random_uuid()`), not auto-incrementing integers — avoids leaking record counts, integrates cleanly with Supabase Auth UUIDs, and supports offline-first writes.
-- **Tenant isolation:** Every tenant-scoped table has a `lab_id` column (FK to `labs.id`), enforced by Postgres Row Level Security (RLS) and repository query scopes.
+- **Tenant isolation:** Every tenant-scoped table has a `lab_id` column (FK to `labs.id`), enforced by the backend, which limits every query to the signed-in user's lab (see section 7).
 - **Optimistic concurrency:** Mutable entity tables carry a `version integer default 1` column (via `BaseDomainEntity`). Every successful update increments it.
 - **Timestamps:** `created_at timestamptz default now()` on every table; `updated_at timestamptz default now()` on mutable tables.
 - **Soft delete:** Medical, patient, and catalog records (`test_panels`, `patients`, `reports`) use a `deleted_at timestamptz null` column to prevent accidental catastrophic data loss.
@@ -43,9 +43,10 @@ Links Supabase `auth.users` to a lab tenant and role.
 | id | uuid, PK | Matches Supabase `auth.users.id` |
 | lab_id | uuid, FK → labs.id | Tenant association (ON DELETE CASCADE) |
 | full_name | text | Staff member name |
-| role | smallint | `0` = OWNER, `1` = TECHNICIAN, `2` = PATHOLOGIST |
-| signature_url | text, null | Pathologist digital signature in Supabase Storage |
+| role | smallint | `0` = OWNER, `1` = TECHNICIAN, `2` = PATHOLOGIST, `3` = PHLEBOTOMIST |
+| signature_url | text, null | The signature image itself (`data:image/png` or `jpeg`, max 80,000 characters). Links are refused |
 | qualification | text, null | e.g. "MD (Pathology), DCP" |
+| council_registration_number | text, null | National/State Medical Council registration. Required to sign reports: `Profile.canSignReports()` = role is PATHOLOGIST or OWNER **and** this is set. In `create-profiles-table` |
 | created_at / updated_at | timestamptz | |
 
 ---
@@ -62,6 +63,7 @@ Hierarchy: `TestPanel` (Aggregate Root) → `PanelSection` → `PanelParameter`.
 | name | text | e.g. "Complete Blood Count (CBC)" |
 | category | text | e.g. "Haematology", "Biochemistry" |
 | price | decimal(10,2) | Base price for the test panel |
+| code / specimen_type / tat_minutes | text, text, integer (all null) | Short code, tube to collect, usual turnaround |
 | sort_order | integer | Display ordering in catalog |
 | deleted_at | timestamptz, null | Soft delete |
 | created_at / updated_at / version | | `BaseDomainEntity` |
@@ -97,6 +99,7 @@ System-wide pre-seeded templates available during lab onboarding (not tenant-sco
 | category | text | Clinical discipline |
 | description | text, null | Diagnostic description |
 | default_price | decimal(10,2) | Suggested retail price |
+| code / specimen_type / tat_minutes | text, text, integer (all null) | Copied to the lab's panel |
 | template_data | jsonb | Full template hierarchy: `{ sections: [ { parameters: [...] } ] }` |
 | created_at / updated_at / version | | `BaseDomainEntity` |
 
@@ -153,10 +156,12 @@ Separate entity to preserve longitudinal patient test history across repeat visi
 | sample_collected_at | timestamptz, null | Turnaround Time (TAT) tracking |
 | results_entered_at | timestamptz, null | TAT tracking |
 | finalized_at | timestamptz, null | TAT tracking |
+| finalized_by | uuid, null, FK → profiles.id | Who signed: set on finalize and on amend (the amender signs the corrected report). NULL until signed. In `create-reports-table` |
+| signed_panels | jsonb, null | Copy of the panels, tests, units and ranges at signing. Signed reports print this copy, not the current panel |
 | delivered_at | timestamptz, null | TAT tracking |
 | remarks | text, null | Pathologist clinical remarks / impression |
 | share_token | varchar(64) | Secure random token for online report viewing |
-| share_expires_at | timestamptz, null | Expiration timestamp for share link |
+| share_expires_at | timestamptz, null | When the patient's link stops working: 90 days after signing, amending or renewing |
 | pdf_url | text, null | Generated signed PDF in Supabase Storage |
 | deleted_at | timestamptz, null | Soft delete |
 | created_at / updated_at / version | | `BaseDomainEntity` |
@@ -219,8 +224,9 @@ Formal audit record created when a finalized report is corrected or amended.
   - `lab_id` (uuid, FK → labs.id)
   - `report_id` (uuid, FK → reports.id)
   - `panel_id` (uuid, FK → test_panels.id)
-  - `target_lab_name` (text, e.g. "Thyrocare Technologies")
-  - `courier_tracking_number` (text, null)
+  - `reference_lab_name` (text, e.g. "Thyrocare Technologies")
+  - `result_summary` (text, null; required to mark the test received; printed on the patient's report)
+  - `reference_lab_report_id`, `courier_name`, `courier_tracking_number` (text, null)
   - `status` (smallint: `0` = DISPATCHED, `1` = IN_TRANSIT, `2` = RESULT_RECEIVED, `3` = CANCELLED)
   - `dispatched_at` / `result_received_at` (timestamptz, null)
   - `cost` (decimal(10,2), default 0)
@@ -332,15 +338,13 @@ labs ──< notification_logs
 
 ---
 
-## 7. Row Level Security (RLS) Multi-Tenant Pattern
+## 7. Who can reach the database
 
-```sql
-alter table reports enable row level security;
-
-create policy "tenant_isolation_policy" on reports
-  using (lab_id = (select lab_id from profiles where id = auth.uid()));
-```
-Applied uniformly to every table carrying `lab_id` to guarantee tenant data isolation at the PostgreSQL storage engine level.
+- Only the backend. It connects as the table owner and limits every query to the signed-in user's lab. That code is the
+  only wall between labs; there are no per-lab database policies.
+- Supabase's own web API is closed: row-level security is on for every table with no policies, and the `anon` and
+  `authenticated` roles have no rights (migration `1710000009001-close-supabase-data-api`).
+- A new table must enable row-level security in its own migration.
 
 ---
 

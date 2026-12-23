@@ -114,6 +114,8 @@ This pairs naturally with CQRS: **each Command or Query IS a vertical slice.** W
   - *Dependency Inversion* — the storage-abstraction-layer principle (no component talks to Supabase directly) is this principle in practice; same applies to `notifications` (abstracted behind an interface so swapping WhatsApp providers later doesn't touch calling code).
   - Full SOLID discipline (Open/Closed, Liskov, Interface Segregation) belongs in `docs/conventions/coding-standards.md` as day-to-day coding practice — noted here so it isn't lost.
 - **API style:** REST, versioned (`/api/v1/...`) — not GraphQL. GraphQL's flexibility doesn't pay for its schema/resolver complexity at our scale, and REST is simpler for AI coding tools to work with predictably.
+- **Frontend structure:** all three web apps follow `.claude/skills/frontend-standards/SKILL.md` (since 2026-12-23): a route's UI in
+  its `_components`, shared UI in `components/shared`, API calls only in `features/<area>/<verb-noun>`. `labOS-web` has no API, so no `features/`.
 - **Frontend component layer:** shadcn/ui on top of Tailwind — Radix UI primitives (accessible, unstyled) delivered as code you own in the repo, not an opaque dependency. Fits into `/components/ui`.
 
 ---
@@ -131,8 +133,28 @@ If/when we reach a scale where noisy-neighbor performance or very large lab data
 ## 6. Auth & Roles
 
 - Supabase Auth handles user accounts (email/password to start; social login not needed for this user base).
-- Every user belongs to exactly one lab (`lab_id` on the user record) — no cross-lab access, enforced by RLS.
-- Roles (P1 requirement): `owner`, `technician`, `pathologist` — a simple role column, checked both in RLS policies (defense in depth) and in NestJS route guards (business-logic-level checks, e.g. "only pathologist role can sign off a report").
+- Every user belongs to exactly one lab (`lab_id` on the profile). The backend scopes every query by the `labId` of the
+  signed-in user's profile. There are no per-lab RLS policies, so
+  backend scoping is the only tenant boundary. Access that bypasses the backend is blocked (migration `1710000009001`).
+- Roles: `OWNER`, `PATHOLOGIST`, `TECHNICIAN`, `PHLEBOTOMIST`. Enforced by the backend (since 2026-12-22):
+  - Global `AuthGuard` + `RolesGuard`. Each endpoint declares `@Roles(...GROUP)` using the named groups in
+    `labs/domain/profile/staff-access.ts` (LAB_OWNER, FRONT_DESK_STAFF, CLINICAL_STAFF, REPORT_SIGNATORY_ROLES,
+    TEST_CATALOG_EDITORS, HOME_COLLECTION_STAFF). No `@Roles` = any signed-in user (needed before a lab exists).
+  - The complete policy is the table in `labOS-service/test/access/endpoint-access-policy.spec.ts`. The test reads every
+    controller and fails if an endpoint is missing from the table or differs, so each new endpoint forces a decision.
+  - Signing (finalize, amend) also needs `Profile.canSignReports()`: PATHOLOGIST or OWNER **with** a medical council
+    registration number. Checked in the handlers; a refusal is `ReportSignOffNotAllowedException` (403).
+  - LabOS staff: `SuperAdminGuard`, granted only by the `SUPER_ADMIN_EMAILS` allowlist (empty = nobody).
+  - The lab app's own role checks only hide screens; they are not security. The app takes the role from the backend
+    profile (`GET /labs/me`) and denies everything until it has loaded; there is no default role.
+  - The report records its signer (`reports.finalized_by`); PDFs and previews print only that person.
+- Staff accounts: the owner adds a member by email (`POST /labs/members`). The backend creates the Supabase account
+  and profile and returns a **one-time link** that the owner shares (copy or WhatsApp); it is not emailed, because
+  Supabase's built-in mailer only delivers to the project's own team. The link goes to `/auth/callback` (session cookie
+  `sb-labos-auth-token`), which first shows `/auth/confirm`: the person presses a button before the one-time code is used,
+  because WhatsApp link previews would otherwise use it up. Then `/auth/set-password`. A new lab's owner gets the same
+  kind of link from the admin panel (`POST /billing/admin/tenants/:id/owner-link`); no password is ever created or sent. `POST /labs/members/:id/invite-link` makes a new link when one
+  expires (Supabase "Email OTP expiration", 1 hour by default).
 
 ---
 
@@ -229,14 +251,8 @@ This is what Sections 2 and 4 look like as an actual repo layout (aligned with `
           events-gateway.module.ts
       /listeners                      ← In-process @OnEvent listeners bridging domain events to socket channels
         domain-events-bridge.listener.ts
-      /features
-        /publish-event                ← Fallback REST endpoint POST /events/publish
-          publish-event.command.ts
-          publish-event.handler.ts
-          publish-event.dto.ts
-          publish-event.controller.ts
-          publish-event.module.ts
-      websockets.module.ts
+      websockets.module.ts            ← (2026-12-22: the REST publish-event endpoint was removed; it let a lab inject
+                                         events into other labs' channels. Events come only from domain events now.)
     /shared                           ← Unified shared module (under src/modules/shared)
       /domain                         ← BaseDomainEntity, WebSocketEvent<T>, shared enums (SexEnum), domain exceptions
       /constants                      ← Centralized metadata & system constants
@@ -367,7 +383,7 @@ Use **Supabase** (managed Postgres + Auth + Storage) rather than a plain self-ma
 The deciding factor isn't raw database capability — plain Postgres or Aiven would work fine as a database. It's that **Auth is now a real Phase 1 requirement** (role-based access), and building that ourselves is avoidable, real effort. Supabase removes that work for free, with no meaningful lock-in risk since it's standard Postgres underneath — we can always migrate the data out later if we ever outgrow Supabase's layer.
 
 ### Consequences
-- **Easier:** Auth, file storage, and RLS-based tenant isolation all come essentially free.
+- **Easier:** Auth and file storage come essentially free.
 - **Harder:** One more third-party dependency to learn; free-tier project pausing after 7 days inactivity needs to be understood (non-issue for active daily use, but worth knowing).
 - **Revisit when:** database size or usage patterns exceed what Supabase's pricing ladder makes sense for — unlikely before Phase 3+.
 
@@ -398,14 +414,14 @@ Print is implemented via a central CSS engine in `globals.css` rather than fragi
 Filter tabs, search terms, and pagination parameters are synchronized directly to URL query parameters via `useURLState()`. To prevent Next.js static analysis bailout during `next build`, consumers of `useSearchParams()` (such as `TablePagination`) wrap inner search parameter readers in `<React.Suspense>`.
 
 ### 4. Component Hierarchy & Demo Data Isolation
-- Component structure strictly enforces single-responsibility decomposition: files exceeding 200 lines are factored into private sub-components located in co-located `_components/` directories.
+- Component structure strictly enforces single-responsibility decomposition: a component with several jobs is split into private sub-components located in co-located `_components/` directories.
 - Mock fixtures and demo seed data (`DEMO_DOCTORS`, `DEMO_COLLECTIONS`, `DEMO_INVOICES`) are strictly isolated within `src/lib/demo-data/`, ensuring API hooks remain pure queries and mutations with clean fallback capabilities.
 
 ---
 
 ### Action Items
 1. [ ] Set up Supabase project for Phase 1 development
-2. [ ] Define RLS policies for `lab_id`-scoped tenant isolation
+2. [x] Close Supabase's web API to all tables (2026-12-23; replaces per-lab RLS policies)
 3. [ ] Decide WhatsApp vs. email-first for notification delivery (Section 10 — open)
 4. [ ] Decide backend hosting (Render free vs. VM) once Phase 1 is closer to real usage (Section 12)
 5. [ ] Write a dedicated ADR for the offline-sync design before Phase 2 implementation begins

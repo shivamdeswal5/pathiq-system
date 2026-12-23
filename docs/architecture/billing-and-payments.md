@@ -40,11 +40,12 @@ This document provides complete architectural notes, design decisions, and flow 
 5. **Zero-Rework Environment-Driven Payment UI & Dev Sandbox**
    - When authentic Razorpay keys are configured in `.env`, the frontend automatically loads and launches the official Razorpay Checkout SDK.
    - When placeholder credentials (`rzp_test_placeholder`) are detected in dev/QA, the system generates an `order_sim_...` order and opens the interactive **Pathiq Dev Payment Simulator** modal without requiring any code changes, supporting UPI QR emulation, NetBanking emulation, and failure simulation.
+   - **Fail-closed (2026-12-22, B-001/B-002):** the simulator runs only when `NODE_ENV` is `development` or `test`, and only for `order_sim_` orders. Anywhere else, placeholder keys make checkout fail with 503 instead of creating fake orders, and the webhook secret has no default.
 
 6. **Enterprise B2B GST Rule 46 Tax Invoicing Engine (`pg-boss` + `pdfkit`)**
    - Every successful transaction triggers an asynchronous background job handled by `SubscriptionInvoicePdfWorker`.
-   - `SubscriptionInvoicePdfGeneratorService` streams vector PDF invoices adhering to Indian GST Rule 46 (Pathiq Healthtech Private Limited, Gurugram, Haryana | GSTIN `06AAECP1234F1Z8` | SAC 998313 | 18% GST itemization).
-   - PDFs are persisted to Supabase Storage (`lab-assets` bucket) and rendered in a self-serve **Billing History & GST Tax Invoices** table in `/settings?tab=billing`.
+   - `SubscriptionInvoicePdfGeneratorService` streams vector PDF invoices adhering to Indian GST Rule 46 (SAC 998313, 18% GST). **The company name, address, GSTIN and PAN in this file are invented placeholders and must be replaced before any lab is charged (B-057)**.
+   - PDFs are persisted to Supabase Storage (private `subscription-invoices` bucket) and rendered in a self-serve **Billing History & GST Tax Invoices** table in `/settings?tab=billing`.
 
 7. **Clinical Soft-Lock Guard & Patient Safety (NABL ISO 15189)**
    - `SubscriptionIntakeGuard` blocks write operations (`POST /reports`) when a lab's subscription is `LOCKED` or `SUSPENDED` (`403 Forbidden` with code `SUBSCRIPTION_INTAKE_LOCKED`).
@@ -250,7 +251,7 @@ This section is the **single-source-of-truth master blueprint** for the entire p
 6. **Client Payment Execution:**
    - **Production:** Frontend dynamically loads `checkout.js` and opens the official Razorpay Checkout SDK with prefilled contact data (`contact: +91 85688 84848`, `email`, `name`).
    - **Development/QA:** Opens `DevPaymentSimulatorModal` (UPI QR scan emulation, NetBanking emulation, and test response triggers).
-   - **Corporate Bank Transfer:** Lab owner copies Pathiq bank account details, transfers funds, and submits the 12-digit UTR via `SubmitOfflinePaymentHandler`.
+   - **Corporate Bank Transfer** (hidden in the app until LabOS's real bank details are configured)**:** Lab owner copies Pathiq bank account details, transfers funds, and submits the 12-digit UTR via `SubmitOfflinePaymentHandler`.
 7. **Cryptographic Webhook Handshake:** Gateway sends `POST /api/v1/billing/webhooks/razorpay`. Raw binary body is validated against webhook secret via constant-time `crypto.timingSafeEqual` in <1ms.
 8. **Atomic Idempotency Lock:** Controller attempts `INSERT INTO webhook_events (...) ON CONFLICT (event_id) DO NOTHING`. Duplicates receive `200 OK` immediately without re-processing.
 9. **Synchronous <15ms Database Activation:** Atomic transaction (`dataSource.transaction`) acquires a `pessimistic_write` row lock on `platform_payments`. If already `SUCCESS` or `DUPLICATE_UNFULFILLED`, it exits immediately. Otherwise:
@@ -259,7 +260,7 @@ This section is the **single-source-of-truth master blueprint** for the entire p
    - In both cases, a collision-free statutory B2B GST tax invoice is generated via PostgreSQL sequence `subscription_invoice_seq` (`PATHIQ-INV-YYYY-XXXXXX`), protected by unique constraint `UQ_subscription_invoices_payment_id`.
    - Clears any pending scheduled downgrades, and updates the webhook event to `PROCESSED`.
 10. **Real-Time Client Broadcast:** CloudEvents WebSocket emits `RealtimeChannelEnum.SUBSCRIPTION_ACTIVATED` to room `lab:${labId}`, unlocking the user's screen in real time with celebration feedback.
-11. **Decoupled Background GST Invoicing (`pg-boss` + `pdfkit`):** Asynchronous `SubscriptionInvoicePdfWorker` generates statutory B2B GST Rule 46 PDF invoice with SAC 998313 breakdown, uploads to Supabase Storage, and updates `subscription_invoices.pdf_url`.
+11. **Decoupled Background GST Invoicing (`pg-boss` + `pdfkit`):** Asynchronous `SubscriptionInvoicePdfWorker` generates statutory B2B GST Rule 46 PDF invoice with SAC 998313 breakdown, uploads to Supabase Storage, and updates `subscription_invoices.pdf_path`.
 12. **Self-Healing Reconciliation & Lifecycle Crons:**
     - `PaymentReconciliationCron` polls every 30 minutes to self-heal unconfirmed transactions where webhooks were delayed or dropped.
     - `SubscriptionLifecycleCron` runs hourly to transition expired trials, apply scheduled downgrades, manage 72-hour grace periods, and lock overdue accounts.
@@ -390,8 +391,8 @@ The domain core depends strictly on domain contracts, completely decoupled from 
 ### Architectural Notes on Ports & Adapters:
 - **`IPaymentGatewayPort` (Outbound Port):** The core domain only knows this interface. It provides order creation, signature verification, webhook normalization, and remote payment querying.
 - **`RazorpayGatewayAdapter` (Active India Adapter):** Integrates Razorpay Orders API, UPI QR, intent flows, and validates cryptographic signatures using `crypto.timingSafeEqual` in constant time to prevent timing attacks. Includes graceful sandbox simulation fallback when credentials are placeholder.
-- **`StripeGatewayAdapter` (International Ready):** Plugs in without touching subscription entities or handlers when expanding to Middle East, UK, or US markets.
-- **`ManualPaymentAdapter` (Pilot Offline Adapter):** Handles corporate NEFT/RTGS bank transfers where customers submit a 12-digit UTR and administrators verify it in the Super Admin panel.
+- **`StripeGatewayAdapter` (planned, not built):** _Status 2026-12-22: no Stripe code exists._ Also, handlers inject the concrete `RazorpayGatewayAdapter`, not the port (finding B-028), so adding Stripe today means changing handlers, not just adding an adapter.
+- **`ManualPaymentAdapter` (removed 2026-12-22):** was never wired into any module. Offline UTR payments are handled by the admin manual-activation feature, not by an adapter.
 
 ---
 
@@ -405,7 +406,7 @@ In enterprise SaaS, plans are **never** arbitrary rows in a database table where
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`STARTER`** | Small 1–2 technician standalone lab | **₹499** | **₹4,990** | 2 Users | 500 | Barcode labels, A4 millimeter letterhead calibration, WhatsApp sharing, Referral ledger. |
 | **`GROWTH`** | Established lab with doctor network | **₹999** | **₹9,990** | 6 Users | 2,000 | All Starter + NABL 5.8 Reference Lab Send-Outs, Barcode scanner sync, Diagnostic P&L. |
-| **`SCALE`** | High-volume center with home riders | **₹1,999** | **₹19,990** | 20 Users | 10,000 | All Growth + Home Collection GPS Dispatch, Multi-counter ledger, Priority SLA support. |
+| **`SCALE`** | High-volume center with home riders | **₹1,999** | **₹19,990** | 20 Users | 10,000 | All Growth + home collections and priority support. |
 
 ### Plan Rules:
 1. **Slugs are Immutable Code Constants:** `STARTER`, `GROWTH`, `SCALE` are seeded via TypeORM migration `1710000008006`.
@@ -528,7 +529,7 @@ In enterprise SaaS, plans are **never** arbitrary rows in a database table where
 3. **Synchronous <15ms Transaction:** Row-locks subscription, updates payment to `SUCCESS`, extends period by 30 or 365 days, generates invoice record, and clears pending downgrades.
 4. **Real-Time WebSocket Broadcast:** Emits `SUBSCRIPTION_ACTIVATED` to room `lab:${labId}` in <100ms.
 5. **Gateway ACK:** Returns `200 OK` to Razorpay in under 15ms.
-6. **Decoupled PDF Worker (`pg-boss`):** `SubscriptionInvoicePdfWorker` consumes the job, calls `SubscriptionInvoicePdfGeneratorService` to stream vector PDF adhering to Indian GST Rule 46, uploads to Supabase Storage `lab-assets`, and updates `subscription_invoices.pdf_url`.
+6. **Decoupled PDF Worker (`pg-boss`):** `SubscriptionInvoicePdfWorker` consumes the job, calls `SubscriptionInvoicePdfGeneratorService` to stream vector PDF adhering to Indian GST Rule 46, uploads to the private Supabase Storage bucket `subscription-invoices` (opened through one-hour signed links), and updates `subscription_invoices.pdf_path`.
 
 ---
 
@@ -614,7 +615,7 @@ In enterprise SaaS, plans are **never** arbitrary rows in a database table where
 #### Step-by-Step Notes (Two-Way Offline Bank Transfer):
 1. **Customer Submission (`SubmitOfflinePaymentHandler`):** Lab owner inputs their 12-digit UTR in `CheckoutReviewDialog`. The system verifies UTR uniqueness against prior payments, links it to the pending order, and marks `offlineStatus = 'PENDING_VERIFICATION'`.
 2. **Super Admin Ledger (`PaymentLedger` on `labOS-admin`):** Displays pending transfers with UTR, timestamp, lab name, and amount.
-3. **1-Click Manual Activation (`AdminManualActivationHandler`):** Administrator verifies the bank credit and clicks `[ Verify & Activate ]`. Atomically extends the subscription, creates a `SUCCESS` payment and GST invoice, and broadcasts real-time WebSocket activation.
+3. **Manual Activation (`AdminManualActivationHandler`):** The administrator checks the bank statement, confirms it in the form and approves. The lab's own pending payment is settled (before 2026-12-23 it was refused as a duplicate, so no transfer could be approved), the plan is extended from the date already paid for when it is an early renewal, an invoice is recorded, and the lab's app is told live. Not yet one database transaction, and tax is recorded as 0 (B-058).
 
 ---
 
@@ -694,7 +695,7 @@ In enterprise SaaS, plans are **never** arbitrary rows in a database table where
 ```
 
 #### Step-by-Step Notes (Dev Simulator):
-1. **Zero Code Changes:** Enabled automatically when `RAZORPAY_KEY_ID = 'rzp_test_placeholder'`.
+1. **Zero Code Changes:** Enabled automatically when `RAZORPAY_KEY_ID = 'rzp_test_placeholder'` **and** `NODE_ENV` is `development` or `test` (never in production; see B-001).
 2. **Authentic Emulation:** Renders PhonePe, Google Pay, Paytm, and BHIM QR scan emulation and bank selector.
 3. **Test Controls:** Supports `[ Simulate Success ]`, `[ Bank Decline ]`, and `[ Network Delay / Timeout ]`.
 4. **Instant Fulfillment:** Direct call to `POST /api/v1/billing/payments/simulate-capture` triggers the full production activation pipeline in <100ms.
@@ -767,7 +768,7 @@ In enterprise SaaS, plans are **never** arbitrary rows in a database table where
 
 ### Edge Case 10: Dropped Invoice PDF Queue Job (Durable Cron Recovery)
 - **Problem:** Worker server restarts, queue connection drops, or transient storage failure occurs while generating the GST invoice PDF.
-- **Mitigation:** In addition to `pg-boss` exponential retries, the 30-minute `PaymentReconciliationCron` (`ReconcileStalePaymentsHandler`) queries `findInvoicesMissingPdf` for invoices where `pdf_url IS NULL` (between 5 minutes and 24 hours old) and automatically re-enqueues `GENERATE_SUBSCRIPTION_INVOICE_PDF`.
+- **Mitigation:** In addition to `pg-boss` exponential retries, the 30-minute `PaymentReconciliationCron` (`ReconcileStalePaymentsHandler`) queries `findInvoicesMissingPdf` for invoices where `pdf_path IS NULL` (between 5 minutes and 24 hours old) and automatically re-enqueues `GENERATE_SUBSCRIPTION_INVOICE_PDF`.
 
 ---
 
@@ -868,7 +869,7 @@ export class SubscriptionIntakeGuard implements CanActivate {
 | **11** | **Delayed Webhook + Order Reuse ("This order has already been paid")** | User pays via UPI, webhook is slow, user clicks Upgrade again; Razorpay throws error if order reused. | Gateway API query on pending order reuse | **Dual-Channel JIT Settlement:** Queries `fetchPaymentStatus` before returning cached order; if captured, fulfills immediately and returns `alreadyFulfilled: true` (skips SDK). |
 | **12** | **Accidental Same-Plan Duplicate Payment (Parallel Tabs)** | User pays twice for the exact same plan tier in separate browser tabs. | Compare plan ID and billing cycle with unexpired active subscription | **Case B Hold Policy:** Captures payment, issues sequential GST tax invoice, but records `fulfillment_status = 'DUPLICATE_UNFULFILLED'` for admin refund review instead of corrupting subscription dates. |
 | **13** | **Late Capture of Expired Payment** | Bank approves payment hours after reconciliation marked order EXPIRED. | Webhook `payment.captured` on `status === 'EXPIRED'` | **Late Capture Recovery:** Webhook handler transitions `EXPIRED` $\to$ `SUCCESS` and fulfills subscription safely. |
-| **14** | **Dropped Invoice PDF Background Job** | Worker restart or transient storage failure loses PDF generation task. | Cron scan for `pdf_url IS NULL` (5m < age < 24h) | **Self-Healing PDF Recovery:** Reconciliation cron re-enqueues `GENERATE_SUBSCRIPTION_INVOICE_PDF` job durably. |
+| **14** | **Dropped Invoice PDF Background Job** | Worker restart or transient storage failure loses PDF generation task. | Cron scan for `pdf_path IS NULL` (5m < age < 24h) | **Self-Healing PDF Recovery:** Reconciliation cron re-enqueues `GENERATE_SUBSCRIPTION_INVOICE_PDF` job durably. |
 
 ---
 
@@ -976,7 +977,7 @@ CREATE TABLE subscription_invoices (
     customer_gstin VARCHAR(20),
     billing_period_start TIMESTAMPTZ NOT NULL,
     billing_period_end TIMESTAMPTZ NOT NULL,
-    pdf_url TEXT,
+    pdf_path TEXT,
     status VARCHAR(30) NOT NULL DEFAULT 'PAID',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),

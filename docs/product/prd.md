@@ -115,11 +115,12 @@ Receives the report — not a system user in v1 beyond receiving a WhatsApp/emai
 - WhatsApp and/or email report delivery
 - Transparent, published, flat subscription pricing (not quote-only) — see Section 7a, Pricing Model
 - Simple home-collection booking + daily list (address, time, status) — not route optimization (see P2)
+- Report sign-off only by a registered signatory (pathologist or owner with a medical council registration number), and role-based access enforced by the backend on every endpoint. Moved from P1 on 2026-12-22: Indian law requires a registered medical practitioner to sign lab reports, so this is a legal requirement, not a nice-to-have (see `docs/decision-log.md`)
 
 ### Nice-to-Have (P1) — significantly better, not launch-blocking
 - Basic expense tracking (reagents, consumables, purchases)
 - Cost-per-test / profitability visibility
-- Role-based access (owner vs. technician vs. pathologist sign-off)
+- ~~Role-based access (owner vs. technician vs. pathologist sign-off)~~: moved to P0 on 2026-12-22
 - Offline-tolerant local-first data entry with background sync (design: optimistic concurrency with version numbers + field-level merge; see `docs/architecture/decisions/` once written)
 - Multi-branch support under one account
 - "Lab Health" dashboard — a short, prioritized action list (e.g. "14 reports overdue," "reagent running low") rather than raw charts; inspired by a genuine gap found in every competitor reviewed

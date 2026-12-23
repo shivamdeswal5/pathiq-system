@@ -109,6 +109,7 @@ erDiagram
         smallint role "0=OWNER 1=TECH 2=PATH"
         text signature_url
         text qualification
+        text council_registration_number
         timestamptz created_at
     }
 
@@ -168,6 +169,7 @@ erDiagram
         timestamptz sample_collected_at
         timestamptz results_entered_at
         timestamptz finalized_at
+        uuid finalized_by FK "profiles.id, who signed"
     }
 
     report_values {
@@ -226,7 +228,7 @@ erDiagram
         numeric tax_amount_inr
         numeric subtotal_inr
         varchar customer_gstin
-        text pdf_url
+        text pdf_path
         varchar status "PAID"
     }
 ```
@@ -275,9 +277,10 @@ Table profiles {
   id uuid [pk, note: 'Foreign Key matching Supabase auth.users.id']
   lab_id uuid [not null, ref: > labs.id]
   full_name text [not null]
-  role smallint [default: 1, note: '0=OWNER, 1=TECHNICIAN, 2=PATHOLOGIST']
-  signature_url text
+  role smallint [default: 1, note: '0=OWNER, 1=TECHNICIAN, 2=PATHOLOGIST, 3=PHLEBOTOMIST']
+  signature_url text [note: 'Image data, never a link']
   qualification text
+  council_registration_number text [note: 'Required to sign reports']
   created_at timestamptz [default: `now()`]
   updated_at timestamptz [default: `now()`]
 }
@@ -292,6 +295,9 @@ Table test_panels {
   name text [not null]
   category text [not null]
   price decimal(10,2) [default: 0]
+  code text
+  specimen_type text
+  tat_minutes integer
   sort_order integer [default: 0]
   deleted_at timestamptz
   created_at timestamptz [default: `now()`]
@@ -330,6 +336,9 @@ Table panel_templates {
   category text [not null]
   description text
   default_price decimal(10,2) [default: 0]
+  code text
+  specimen_type text
+  tat_minutes integer
   template_data jsonb [not null]
 }
 
@@ -389,6 +398,8 @@ Table reports {
   sample_collected_at timestamptz
   results_entered_at timestamptz
   finalized_at timestamptz
+  finalized_by uuid [ref: > profiles.id, note: 'Who signed (finalize or last amend)']
+  signed_panels jsonb [note: 'Panels as printed when signed']
   delivered_at timestamptz
   remarks text
   share_token varchar(64) [unique, not null]
@@ -492,6 +503,10 @@ Table outsourced_tests {
   cost decimal(10,2)
   sent_at timestamptz
   received_at timestamptz
+  result_summary text
+  reference_lab_report_id text
+  courier_name text
+  courier_tracking_number text
   notes text
   created_at timestamptz [default: `now()`]
   updated_at timestamptz [default: `now()`]
@@ -697,7 +712,7 @@ Table subscription_invoices {
   customer_gstin varchar(20)
   billing_period_start timestamptz [not null]
   billing_period_end timestamptz [not null]
-  pdf_url text
+  pdf_path text
   status varchar(30) [default: 'PAID']
   created_at timestamptz [default: `now()`]
   updated_at timestamptz [default: `now()`]
@@ -753,7 +768,7 @@ Table notification_logs {
 ## 3. Database Invariants & Architecture Rules
 
 1. **UUID Primary Keys**: Every entity extends `BaseDomainEntity` utilizing UUIDs generated via `gen_random_uuid()` or TypeORM `@PrimaryGeneratedColumn('uuid')`.
-2. **Tenant Isolation via `lab_id`**: Every tenant-scoped entity carries a foreign key `lab_id UUID REFERENCES labs(id)`. This is enforced at the database level using PostgreSQL Row Level Security (RLS) policies.
+2. **Tenant Isolation via `lab_id`**: Every tenant-scoped entity carries a foreign key `lab_id UUID REFERENCES labs(id)`. The backend enforces it on every query. Row-level security only blocks access that bypasses the backend.
 3. **Integer Enum Mappers**: Domain enums (`RoleEnum`, `ReportStatusEnum`, `SampleStatusEnum`, `SexEnum`, `PaymentStatusEnum`, `CommissionTypeEnum`, `ExpenseCategoryEnum`, `NotificationChannelEnum`) are stored as compact `smallint` values in PostgreSQL via TypeORM `createEnumTransformer` value transformers.
 4. **Optimistic Concurrency Control**: All stateful aggregate roots include an auto-incrementing `version integer DEFAULT 1` column managed by TypeORM `@VersionColumn()`.
 5. **Auditable Soft Deletes**: Clinical entities (`patients`, `reports`, `test_panels`) feature `@DeleteDateColumn({ name: 'deleted_at' })` to guarantee medical audit history retention and avoid accidental data loss.
