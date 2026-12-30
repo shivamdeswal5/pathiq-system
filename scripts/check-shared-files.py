@@ -4,7 +4,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'labOS-app' / 'src'
-SHARED = ['components/ui', 'components/form', 'components/shared', 'hooks', 'lib']
+# Not components/: labOS-app has the new design since 2026-12-24, the other two apps still the old one. Add it back when they follow.
+SHARED = ['hooks', 'lib']
 DIFFERENT_ON_PURPOSE = {('labOS-admin', 'lib/formatters.ts')}  # the admin panel needs only a few of them
 
 different, compared = [], 0

@@ -77,10 +77,10 @@ Receives the report — not a system user in v1 beyond receiving a WhatsApp/emai
 **Owner — Referral/outsourced testing**
 - As a lab owner, I want to mark a test as "sent to [reference lab]" and track its status, so that I know which results are still pending from outside my lab.
 - As a lab owner, I want the outsourced result to merge into the final patient report alongside my in-house results, so that the patient gets one consolidated report, not two.
-- As a lab owner, I want to track which referring doctors send me patients and any commission arrangement (flat fee, percentage, or none), and see a clear ledger of what's owed, so that I don't need a separate register — with actual payout/settlement remaining a manual step I control, not an automated payment.
-- Same tracking model applies to outsourced-test commissions/margins from reference labs.
+- As a lab owner, I want to see which doctors send me patients, whose reports are late and who has stopped sending, so that I can keep them through good service. _(Changed 2026-12-24: commission removed, see the decision log.)_
+- As a lab owner, I want to record what another lab charges me for a test I send out, so that I know what is left.
 
-> **Flag, not a decision:** doctor referral commissions ("cut practice") sit in a genuinely sensitive area of Indian medical ethics/regulation (Medical Council of India guidelines restrict commission-for-referral in various contexts). This product should support neutral *record-keeping* of referral relationships and revenue, not market itself as a "commission automation" tool. Before finalizing this feature's framing, have a direct conversation with the pilot lab owner about how this is actually handled in practice — he'll know the real norms better than either of us.
+> **Decided 2026-12-24:** no doctor commission in any country. India's medical code (6.4.1, 6.4.2) bars doctors from taking it, including for diagnostic samples; a lawyer still has to confirm. The current code still has a commission ledger (B-083).
 
 **Owner — Business management**
 - As a lab owner, I want to see my cost and profit per test, so that I know which tests are actually worth running in-house versus outsourcing.
@@ -109,9 +109,10 @@ Receives the report — not a system user in v1 beyond receiving a WhatsApp/emai
 - Print/PDF output matching lab's actual letterhead
 - Multi-tenant backend with real accounts and persistent storage
 - Patient/report history and search (reprint without retyping)
+- One list of today's work, sorted by when each report is due (time of the sample plus the longest test time), with late reports first _(added 2026-12-24)_
 - Out-of-range auto-flagging on results with a defined normal range
 - Referral/outsourced test tracking (send-out status, merge result into final report)
-- Referring-doctor tracking: name, association, commission arrangement (flat/percentage/none), running ledger of what's owed — settlement itself stays manual (see Section 5 flag on referral commissions)
+- Referring-doctor tracking: name, clinic, phone, patients sent, reports waiting and reports on time. No commission (Section 5).
 - WhatsApp and/or email report delivery
 - Transparent, published, flat subscription pricing (not quote-only) — see Section 7a, Pricing Model
 - Simple home-collection booking + daily list (address, time, status) — not route optimization (see P2)
@@ -178,7 +179,7 @@ Previously open questions, now resolved:
 - **Pricing:** Tiered ₹499–₹2,500/month depending on tier, both monthly and annual offered. See Section 7a.
 - **Pilot/trial structure:** Standard self-serve trial (14–21 days) kept distinct from a capped set of founding-partner deals (longer free access, negotiated individually). See Section 7a.
 - **Offline sync conflict resolution:** Optimistic concurrency — version numbers per record, field-level auto-merge when edits don't overlap, human-resolved flag when they do. Not needed until Phase 2 (multi-device/multi-user). To be formalized as an ADR before Phase 2 implementation.
-- **Referral-doctor commission scope:** Configurable tracking + calculated ledger, no automated settlement/payout in v1. See the ethics/regulatory flag in Section 5 — needs a direct conversation with the pilot lab owner before finalizing framing.
+- **Referral-doctor commission scope:** ~~Configurable tracking + calculated ledger, no automated payout in v1.~~ Replaced 2026-12-24: no commission. See `docs/decision-log.md`.
 - **Timeline:** None — personal project, self-directed pacing, no external deadline.
 
 **Still genuinely open:** the specific numeric success-metric targets in Section 7 (retention %, TAT targets, etc.) — these should be set once the pilot lab has real baseline data to compare against, not guessed now.

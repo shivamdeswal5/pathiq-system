@@ -166,6 +166,8 @@ If/when we reach a scale where noisy-neighbor performance or very large lab data
 - **`labs`** — tenant/lab profile, branding, team membership, credentials
 - **`notifications`** — WhatsApp/SMS/email report delivery (abstracted behind an interface with WhatsApp Cloud API and mock fallback)
 - **`billing`** — patient invoicing, line items breakdown, payment recording, operational expenses, financial analytics
+- **Critical results** are kept on the report (`critical_results`, `critical_told_at`, `critical_told_by`). `POST /reports/:id/doctor-told`
+  records the call; `GET /reports` returns `doctorsToPhone` for the whole lab.
 - **`collections`** — phlebotomy home sample collection requests, technician dispatch, sample tube barcodes
 - **`websockets`** — real-time bidirectional WebSocket gateway, CloudEvents envelope contracts, multi-tenant room routing, in-process domain event bridging
 
@@ -324,6 +326,8 @@ Sockets never broadcast globally without tenant scoping. Room names are construc
 - `lab:{labId}:phlebotomists` — Phlebotomy staff room (pickup dispatch requests)
 - `user:{userId}` — Direct user channel (personal assignment notifications)
 
+`report:changed` and `billing:payment_recorded` carry ids only, never names, results or amounts.
+
 ### 4. Connection Handshake Authentication
 When a client connects to the WebSocket gateway:
 1. Sockets supply their Supabase JWT in `handshake.auth.token` or `handshake.headers.authorization`.
@@ -398,11 +402,14 @@ The deciding factor isn't raw database capability — plain Postgres or Aiven wo
 
 To match enterprise clinical engineering standards, `labOS-app` follows these core architectural patterns:
 
-### 1. Polymorphic AppShell Architecture
-The root application shell (`AppShell`) governs navigation, header controls, command palette (`Ctrl+K`), and live WebSockets telemetry drawer across all 13 routes. It implements three layout variants:
-- `contained`: Max-width constrained (`max-w-5xl`) container for focused, linear data-entry forms (e.g. `/reports/new`, `/settings`).
-- `full-bleed`: Unconstrained fluid grid (`w-full px-4 sm:px-6 lg:px-8`) designed for data-dense clinical registers and ledgers (`/accessions`, `/billing`, `/patients`, `/referrals`, `/collections`). Eliminates artificial width bottlenecks and prevents unnecessary horizontal scrollbars on desktop viewports.
-- `workspace`: Height-locked split console (`h-[calc(100vh-3.5rem)] overflow-hidden`) with independent column scrolling (`overflow-y-auto`) for high-throughput diagnostic consoles (`/reports/[id]/entry`).
+### 1. App shell (new design since 2026-12-24)
+`AppShell` holds the deep top bar, the bottom bar on phones, the search (`Ctrl+K`), the live activity panel and the banners around every signed-in page.
+- A page in the new design is a `PageHero` (deep top) with a `WorkSheet` (white sheet) over its lower edge. Today (`/`), `/more` and the loading views use it.
+- Pages not rebuilt yet sit in a `PageContainer`: `contained` (centred, for forms) or `full-bleed` (lists).
+- `/accessions` no longer exists; its list is Today. Sent messages are at `/messages`.
+- Faults: `app/error.tsx`, `app/(protected)/(app-shell)/error.tsx` (the menu stays), `app/global-error.tsx`, and `not-found.tsx` beside them.
+- Failed requests: `config/api-error.ts` gives each kind its message. Reads are tried once more after a temporary fault; saves never are.
+- Our own faults: the app posts them to `POST /monitoring/faults`, the backend records its own in `AllExceptionsFilter`; both go through `cleanFault`, which removes patient details, into `app_faults`. Read in the admin panel.
 
 ### 2. Enterprise `@media print` Subsystem
 Print is implemented via a central CSS engine in `globals.css` rather than fragile ad-hoc utility classes:
@@ -412,6 +419,8 @@ Print is implemented via a central CSS engine in `globals.css` rather than fragi
 
 ### 3. URL-Synchronized State & Next.js App Router Static Analysis
 Filter tabs, search terms, and pagination parameters are synchronized directly to URL query parameters via `useURLState()`. To prevent Next.js static analysis bailout during `next build`, consumers of `useSearchParams()` (such as `TablePagination`) wrap inner search parameter readers in `<React.Suspense>`.
+
+**Long lists (2026-12-24).** The backend sends one page (`page`, `limit`, at most 500) as `{ data, total }`, with search, filters and tab counts done in SQL. A page past the end answers with the last one. The app reads the page from the URL (`usePageParams`); exports use `fetchAllPages`. Doctors, tests and members are small and still sent whole. A saved report is merged into the cached one, and live events refresh only lists loaded before the event.
 
 ### 4. Component Hierarchy & Demo Data Isolation
 - Component structure strictly enforces single-responsibility decomposition: a component with several jobs is split into private sub-components located in co-located `_components/` directories.

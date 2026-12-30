@@ -183,9 +183,9 @@ check('links expire, and staff can renew them',
 code, _, _ = call('GET', API + '/billing/financial-summary', token=tech)
 check('technician cannot see revenue (403)', code == 403, str(code))
 
-code, stats, _ = call('GET', API + '/reports/dashboard-stats', token=tech)
-check('dashboard numbers load and count the finalized report',
-      code == 200 and stats['finalizedTodayCount'] == 1, f'{code} {stats}')
+code, work, _ = call('GET', API + '/reports', token=tech)
+check('the work list counts the signed report',
+      code == 200 and work['summary']['signedToday'] == 1 and work['total'] == 1, f'{code} {work}')
 
 # 7. Signed reports stay as signed; panels can still be edited
 def read_pdf(url, token=None):
@@ -198,9 +198,9 @@ def read_pdf(url, token=None):
 
 code, again, _ = call('POST', API + f"/reports/{report['id']}/finalize", {}, path_token)
 check('signing twice is a conflict (409)', code == 409, f'{code} {again}')
-check('seeded panels say what to collect', bool(panel.get('specimenType')) and bool(panel.get('code')), str(panel.get('specimenType')))
+check('seeded panels say what to collect', bool(panel.get('specimens')) and bool(panel.get('code')), str(panel.get('specimens')))
 
-panel_body = {'price': 999, 'specimenType': 'New tube', 'sections': panel['sections']}
+panel_body = {'price': 999, 'specimens': ['New tube'], 'sections': panel['sections']}
 first = panel_body['sections'][0]['parameters'][0]
 old_name, first_id = first['name'], first['id']
 first['name'] = 'Renamed Parameter'
@@ -234,8 +234,8 @@ send_out = {'reportId': report['id'], 'testName': 'Vitamin D', 'referenceLabName
 code, sent, _ = call('POST', API + '/referrals/outsourced', send_out, tech)
 check('a send-out is recorded', code == 201, f'{code} {sent}')
 code, listed, _ = call('GET', API + '/referrals/outsourced', token=tech)
-check('send-outs show the real patient and report number', code == 200 and listed[0]['patientName'] == 'Test Patient'
-      and listed[0]['reportNumber'] == report['reportNumber'] and listed[0]['courierName'] == 'Fast Courier', f'{code} {listed}')
+check('send-outs show the real patient and report number', code == 200 and listed['data'][0]['patientName'] == 'Test Patient'
+      and listed['data'][0]['reportNumber'] == report['reportNumber'] and listed['data'][0]['courierName'] == 'Fast Courier', f'{code} {listed}')
 code, empty, _ = call('PATCH', API + f"/referrals/outsourced/{sent['id']}/status", {'status': 'RECEIVED'}, tech)
 check('a send-out cannot be received without a result (400)', code == 400, f'{code} {empty}')
 code, _, _ = call('PATCH', API + f"/referrals/outsourced/{sent['id']}/status",
@@ -267,8 +267,14 @@ invoice_code, _, _ = call('POST', API + '/invoices', {'patientId': patient['id']
 check("another lab cannot touch this lab's report, panel or patient (404)",
       [code, other_code, panel_code, invoice_code] == [404] * 4, str([code, other_code, panel_code, invoice_code]))
 code, invoice, _ = call('POST', API + '/invoices', {'patientId': patient['id'], 'items': [item]}, tech)
-paid_code, paid, _ = call('POST', API + f"/invoices/{invoice.get('id')}/payments", {'amount': 300, 'paymentMethod': 'CASH'}, tech)
-check('an invoice is created and paid', code == 201 and paid_code == 201 and paid['paymentStatus'] == 'PAID', f'{code} {paid_code} {paid}')
+payments_url = API + f"/invoices/{invoice.get('id')}/payments"
+call('POST', payments_url, {'amount': 100, 'paymentMethod': 'CASH'}, tech)
+paid_code, paid, _ = call('POST', payments_url, {'amount': 200, 'paymentMethod': 'UPI'}, tech)
+check('an invoice is created and paid in two parts, and both payments stay on it',
+      code == 201 and paid_code == 201 and paid['paymentStatus'] == 'PAID'
+      and [(float(p['amount']), p['paymentMethod']) for p in paid['payments']] == [(100, 'CASH'), (200, 'UPI')], f'{code} {paid_code} {paid}')
+code, refused, _ = call('POST', payments_url, {'amount': 1, 'paymentMethod': 'CASH'}, tech)
+check('a paid bill takes no more money (409)', code == 409, f'{code} {refused}')
 
 # 11. Signature and registration number
 PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='

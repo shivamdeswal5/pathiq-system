@@ -1,4 +1,9 @@
 {
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "permissions": {
     "deny": [
       "Bash(git push)",
@@ -9,9 +14,7 @@
       "Bash(git -C * pull *)"
     ]
   },
-  "attribution": {
-    "commit": "",
-    "pr": "",
-    "sessionUrl": false
+  "enabledPlugins": {
+    "typescript-lsp@claude-plugins-official": true
   }
 }

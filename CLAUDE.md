@@ -43,6 +43,19 @@ It holds the founder's standing rules. Keep it short: details live in the files 
     from then on every change is a new migration, because editing an old one would not reach databases that ran it.
 11. **Build first, test everything once at the end** _(added 2026-12-23)_. LabOS is in local development only, not deployed. Per step run only
    type checks, lint and unit tests. Browser and end-to-end testing of the whole product comes when it is complete. Always say what is untested.
+12. **Write in simple, natural, human language** _(added 2026-12-23)_. Always communicate in simple, natural and human-written language.
+   Keep explanations easy to understand, direct and practical. Avoid unnecessarily complicated vocabulary, robotic responses and
+   generic AI-style writing. Explain technical concepts clearly without sacrificing important details.
+13. **Pick the tools yourself, and keep the tools page current** _(added 2026-12-23)_. The founder says what is wanted; Claude chooses the skills,
+   plugins and tools, and prefers what Claude Code already has built in. Ask before installing anything or changing settings. When a tool is
+   added, removed or rejected, update `docs/claude-code-tools.md` in the same task.
+14. **Lean, well-split code; design patterns only where the code needs them** _(added 2026-12-24)_. Keep the residency-style structure and names. Split a component when
+   it does more than one job, put helpers in their own files, and share what is used in several places. Use a design pattern (strategy, registry, state, singleton and so on)
+   where it makes the code better, never because the founder mentioned it: no over-engineering. We know our own backend, so no needless fallbacks. Remove dead code and write
+   in few clear lines. Every screen has loading (skeleton), empty and error states, and one theme. Details: the `frontend-standards` skill.
+15. **Handle every error properly** _(added 2026-12-24)_. Error and not-found pages exist and offer a way on. Each kind of error gets its own clear message: what happened and
+   what to do next. Typed data stays when a save fails. Payments, signing and registration are never sent again automatically; if the connection drops while saving, say that it
+   may have been saved. Details: the `frontend-standards` skill.
 
 ## After every task
 

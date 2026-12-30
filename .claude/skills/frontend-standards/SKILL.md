@@ -30,7 +30,7 @@ src/
   components/
     ui/<primitive>/index.tsx             unstyled-logic primitives: button, input, modal, badge
     form/<field>/index.tsx               React Hook Form fields (see §4)
-    layout/…                             app shell, sidebar, header, nav
+    layout/…                             app shell, top bar, bottom bar (phone), PageHero, WorkSheet
     shared/<component-name>/…            UI used by two or more routes (empty state, confirm dialog, report document)
   config/api-client.ts                   the one axios instance (+ supabase-browser.ts)
   features/<area>/                       API only, mirroring the backend use cases 1:1
@@ -83,8 +83,23 @@ export const useListInvoices = (filter: InvoiceFilter) =>
   an error state with a retry. A 404 that genuinely means "none" is mapped to `null` in the service, with a comment.
 - Query keys come from `<area>.query-keys.ts`; mutations invalidate through the same factory, never a hand-typed array.
 - Independent requests run in parallel (`Promise.all`, or separate queries).
+- **Long lists come in pages** _(2026-12-24)_: `Page<T>` from `lib/page.ts`, `usePageParams()`, `keepPreviousData`, and counts from the backend.
+  Never load a whole list to filter or count it in the browser. Exports use `fetchAllPages` on click.
+- **Ask for each thing once.** Share the query, not the service call (`profileQuery`). A pop-up that loads data is mounted only when open.
+  A search uses `useSearchParam()`, which waits until typing stops. After a save, refresh only what changed.
 - Request bodies and responses use the backend DTO field names exactly. Do not change an API contract from the
   frontend; record the need in `docs/refactoring-backlog.md`.
+
+### Errors (founder's rule, 2026-12-24)
+
+- `config/api-error.ts` puts every failed request into words, once. Screens show `error.message`; they do not write their own text per status.
+- A rule the backend refused (400, 403, 409, 422): show the backend's own message. No connection, signed out, too many tries, server fault: our words.
+- **A save without an answer is not a failed save.** The message says it may have been saved and to check first.
+- Reads are tried once more, only after a lost connection or a server fault. **Saves are never sent again by themselves,** also not when the connection
+  returns (`retry: false`, `networkMode: 'always'` in `query-provider.tsx`). Never override this for payments, signing or registration.
+- Forms call `reset()` only in `onSuccess`. The error stands next to the button, and the typed data stays.
+- A page that does not exist: `notFound()`. A crash while drawing: `error.tsx`; inside the shell, so the menu keeps working. `global-error.tsx` is the last net.
+- Data already on screen stays when a refresh fails, with a line saying it may be old.
 
 ## 4. Forms
 
@@ -100,7 +115,7 @@ export const useListInvoices = (filter: InvoiceFilter) =>
 - One job per component. Split when a component fetches, lays out and handles several interactions at once; there is
   no line limit, but a file past ~250 lines usually hides two components.
 - Pages are thin. Prefer server components; add `'use client'` at the lowest component that needs it.
-- Every query-backed view handles loading (skeleton), empty (`EmptyState`) and error (message + retry).
+- Every query-backed view handles loading (`LoadingState` around `Skeleton` shapes laid out like the real page), empty (`EmptyState`) and error (message + retry).
 - Reuse before creating: check `components/` and the route's `_components` first. Do not add an abstraction until a
   second real use exists.
 - No `useMemo`/`useCallback`/`React.memo` without a measured re-render problem.
@@ -109,16 +124,21 @@ export const useListInvoices = (filter: InvoiceFilter) =>
 
 ### Patterns we use (added 2026-12-23)
 
-Use one only where the code already shows the need; two cases are a simple condition, not a pattern.
+Founder's rule (2026-12-24): use a pattern where it makes the code better, never because it was mentioned. Before adding one, name the problem in
+today's code that it removes. If you cannot, write the plain version. Two cases are a simple condition, not a pattern.
 
 - **One typed table per status or type**, `Record<Status, {…}>`, holding its words, colours and what it allows. TypeScript then
   refuses a missing case. No `switch`, and no `status === …` scattered over screens. Examples: `lib/report-status.ts`, `plan-badge`.
 - **Strategy** when each type needs its own logic: one function per type behind one shape. Example: `lib/range-checker.ts`.
 - **Registry** when new kinds keep being added: one entry per kind in one file. Example: the live events table.
 - **Split a list from its row**: the list fetches and holds state, the row gets data and callbacks. Example: `accession-table`.
+- **State** when a thing moves through steps and each step allows different actions: a typed table of steps (see "One typed table"), not classes.
+- **Singleton** is just a module: `config/api-client.ts` exports one instance. Never write a `getInstance()`.
+- **No needless fallbacks.** The backend contract is known: a required field is typed as required and used directly. Handle only what can really be
+  missing (typed `| null`), and say what is missing in words.
 - **Logic out of the component**: calculations and filters are pure functions in a file beside it, with a unit test when a wrong
   answer would hurt someone (results, ages, money).
-- Files copied between the apps must stay equal: change `labOS-app` first, copy, then run `python3 scripts/check-shared-files.py`.
+- Files in `hooks/` and `lib/` copied between the apps must stay equal (`components/` again once all apps have the new design): change `labOS-app` first, copy, then run `python3 scripts/check-shared-files.py`.
 
 ## 6. Access
 

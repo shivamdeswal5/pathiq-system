@@ -30,6 +30,296 @@ Its purpose is honest review later: what did we expect, what actually happened, 
 
 ---
 
+### 2026-12-24 — A critical result stays on the list until someone says the doctor was told
+- Status: Active
+- Area: product
+- Decision: A report keeps its critical results, and who told the doctor (or the patient, when there is no doctor) and when. Until then a box with the phone number stands on Today, Enter results and Report. A new or changed critical result asks again. It never blocks signing or printing.
+- Why: the app only sent an alert, which disappears. Nobody could prove later that the doctor was phoned.
+- Alternatives considered: blocking the signature until the call (a doctor who does not answer would hold up the report); asking staff to confirm a repeat test as drawn (left out until a pathologist confirms the rule, B-073).
+- Expected result: no critical result is forgotten.
+- How we'll know / review on: in the brother's lab, compare critical results with recorded calls after the first month.
+- Docs updated: PROGRESS, backlog, system design, OpenAPI.
+- Outcome:
+
+### 2026-12-24 — Result line on every numeric result, also on paper; Enter results loses its live preview
+- Status: Active
+- Area: product
+- Decision: Beside each number stands a line with the normal range shaded and a dot for the result, plus the distance from normal ("0.9 below normal"). Every test has its own scale, and the paper says so. Enter results shows this and the last visit's value instead of a copy of the page; "See the printed page" opens it.
+- Why: approved in the drawings (result line B). Low or high is read faster than from two numbers, and the preview took half the screen.
+- Alternatives considered: keeping the preview as well (too crowded); one shared scale (misleading between tests).
+- Expected result: fewer typing mistakes unnoticed, and a report that patients recognise as better than others.
+- How we'll know / review on: the brother's first week; a pathologist checks the scale before real use.
+- Replaces: result entry beside a live preview.
+- Docs updated: PROGRESS, design direction.
+- Outcome:
+
+### 2026-12-24 — A home visit goes through fixed steps, and the visiting person may cancel it
+- Status: Active
+- Area: product
+- Decision: Booked, on the way, samples taken, at the lab, registered. A step cannot be skipped. The day is stored as a calendar day and the time as a fixed slot. The person who visits may cancel with a reason. Money taken at the door becomes a payment when the visit is registered.
+- Why: samples could be marked as taken without labels (B-079). The visiting person is the one standing at a closed door.
+- Alternatives considered: only the office may cancel (the visit would stay open until someone is phoned).
+- Expected result: no unlabelled tube, and no visit left open.
+- How we'll know / review on: cancelled visits and their reasons after the first month.
+- Docs updated: PROGRESS, backlog, OpenAPI.
+- Outcome:
+
+### 2026-12-24 — Lists come in pages, every payment is its own row, one sticker for each tube
+- Status: Active
+- Area: engineering, product
+- Decision: (1) The backend sends long lists one page at a time and does the search, filters and counts itself. Exports load every matching page only when the button is pressed. (2) Each payment is a row with amount, method, time and who took it; money counts on the day it was paid. More than is due is refused. (3) A test holds a list of samples, and each prints a sticker. (4) A screen asks for each thing once: no repeated timer on the report list, a search waits until typing stops (0.3 s), and a saved report is kept instead of loaded again.
+- Why: 10,021 reports stopped the backend for every lab. An advance was overwritten when the rest was paid, so the day's cash could not be right. The second glucose tube had no label, which risks mixing up fasting and after-meal results.
+- Alternatives considered: endless scrolling (hard to return to a place, and staff search more than they scroll); one large request per page (whole-lab facts such as the lab, the person and the plan would load again on every page; they are asked for once and kept); a number of tubes per test (cannot say which tube is which).
+- Found on the way: after the rest was paid, the first payment row was deleted by the database library. Fixed, and proven by paying in two parts.
+- Expected result: pages stay fast for years of reports; the cash drawer matches "Collected".
+- How we'll know / review on: after one month at the brother's lab, compare a week of cash with "Collected", and look for list requests over 500 ms.
+- Replaces: the single payment date and method on a bill, and the single sample text on a test.
+- Docs updated: `docs/architecture/system-design.md`, `docs/refactoring-backlog.md`, `PROGRESS.md`, the `frontend-standards` skill.
+- Outcome:
+
+### 2026-12-24 — The app bar stays in sight; payment and sex are asked, never guessed
+- Status: Active
+- Area: product
+- Decision: (1) The dark app bar is part of the layout of every signed-in page and stays at the top on a tablet and computer. On a phone it scrolls away, because the bottom bar stays. Page titles sit in the same dark area, without breadcrumbs. (2) New sample shows the bill, the discount and "When do they pay?" (After report, Advance, All now) in a panel beside the form, with Register always in sight. (3) Sex starts empty and must be chosen. (4) When a save gets no answer, the message says only that it may have been saved, never "not saved". (5) On a phone the patient's report has its own layout; the paper and the PDF are unchanged.
+- Why: the founder saw the header scroll away and said that staff would not notice the payment bar. A preselected sex can put the wrong normal range on a report. "Not registered" after a lost connection invites a second registration.
+- Alternatives considered: the bar also fixed on a phone (two fixed bars take about a sixth of the screen); payment in a separate window (one more step for every patient).
+- Also asked by the founder: AI pictures of women in a lab, on sign-in, sign-up and setup. Not done; the earlier entry "Our own drawings instead of stock photos" stands. Real photos of the brother's lab are welcome on the marketing site, with permission.
+- Expected result: fewer missed discounts and advances; no wrong ranges from a wrong sex.
+- How we'll know / review on: watch ten registrations at the brother's lab.
+- Docs updated: `docs/product/design-direction.md`, `docs/product/phone-and-desktop.md`, `docs/refactoring-backlog.md`, `PROGRESS.md`.
+- Outcome:
+
+### 2026-12-24 — Our own error monitoring instead of an outside service
+- Status: Active
+- Area: engineering, legal
+- Decision: Faults in the lab app and the backend are stored in our own database (`app_faults`) and listed under "Faults" in the admin panel. A chat webhook can announce each new one. Anything that could describe a patient is removed before storing.
+- Why: error text and stack traces can contain patient names and results. An outside service would be one more company holding health data, with a contract, a cost and questions from foreign labs. At this size a table and a list are enough.
+- Alternatives considered: Sentry (better grouping, readable stack traces, uptime alerts; needs an account, a package and a data agreement); only log files (nobody reads them).
+- Limits: it cannot report when the backend or the internet is down; background jobs (PDF, scheduled tasks) are not covered yet; code places of the web app are from the packed files, so harder to read.
+- Expected result: we know about a fault the same day, before the lab calls.
+- How we'll know / review on: at five paying labs, count faults that a lab told us first. If more than one in five, use an outside service.
+- Docs updated: `docs/refactoring-backlog.md` (B-087), `docs/architecture/system-design.md`, `PROGRESS.md`.
+- Outcome:
+
+### 2026-12-24 — Results save themselves when a field is left, not while typing
+- Status: Active
+- Area: product
+- Decision: Enter results saves when a field is left and when the page is left. A failed save stays in the browser's memory with a message on every page; it is never written to the computer's disk. The "Save draft" button is gone. Signing stays a separate, deliberate step.
+- Why: a save in the middle of typing "70" would store "7" and could send a false critical alert to the doctor. Staff often share one computer, so patient results must not stay on its disk.
+- Alternatives considered: save every few seconds (false alerts); keep a copy in the browser's storage (patient data on a shared computer).
+- Expected result: nobody loses typed results.
+- How we'll know / review on: ask the pilot lab after two weeks.
+- Limits: when two people edit the same report at once, the last save wins (B-090).
+- Docs updated: `docs/refactoring-backlog.md` (B-078, B-090), `PROGRESS.md`.
+- Outcome:
+
+### 2026-12-24 — The founder approved the redesign; one light theme, one work list, no automatic resend
+- Status: Active. Built so far: the shared parts, the menu, Today, More and the error pages. Not opened in a browser yet.
+- Area: product, engineering
+- Decision:
+  - All screens on the canvas are approved and are built one by one, Today first.
+  - One light theme. The unused dark styles are removed from `labOS-app`.
+  - Today replaces the dashboard and the sample worklist (`/accessions`). Reports are sorted by when they are due: time the sample was taken plus the longest test time.
+  - The app never sends a save again by itself, whatever the save. Reading may be tried once more after a lost connection or server fault. If the connection drops during a save, the message says that it may have been saved.
+- Why: nothing ever switched dark mode on, so it was code nobody could see or test. The dashboard repeated the menu, and staff need one list that says what to do next. A payment, signature or registration sent twice costs more than one extra click.
+- Alternatives considered: a dark theme now (double work on each screen, no lab asked); keeping the worklist beside Today (two lists of the same reports); automatic resend with a key that stops doubles (better in the long run, but needs backend work on every save).
+- Expected result: fewer late reports, and no double payments or registrations caused by the app.
+- How we'll know / review on: in the pilot lab, ask after two weeks whether staff work from Today, and count reports signed late.
+- Replaces: the dashboard and worklist pages; "direction approved, build not approved" in `PROGRESS.md`.
+- Docs updated: `CLAUDE.md` (rules 14, 15), `docs/product/design-direction.md`, `docs/architecture/system-design.md`, `docs/refactoring-backlog.md`, the `frontend-standards` skill, `PROGRESS.md`.
+- Outcome:
+
+### 2026-12-24 — Our own drawings instead of stock photos in the lab app
+- Status: Active. The founder left the final choice to Claude; the founder has not reviewed the result.
+- Area: product
+- Decision: Sign-in, sign-up and first-time setup use our own pictures: a rack of sample tubes that fills, and the lab's own report building itself. No photo of a model in a lab coat.
+- Why: Nielsen Norman Group reports that people skip stock photos of generic people and look at pictures of the real product (https://www.nngroup.com/articles/photos-as-web-content/, read as a search summary). An "American" model would also look foreign to an Indian lab and generic to an American one. The report preview shows the owner what they get in the first minute.
+- Alternatives considered: stock photo (generic, slower to load, used by many rivals); a real photo of the brother's lab (good, but for the marketing site, with permission).
+- Expected result: the app is remembered for its own look, and more owners finish the setup.
+- How we'll know / review on: watch the first five labs do the setup; ask what they remember. No test of login pictures was found, so this is a judgement.
+- Docs updated: `docs/product/design-direction.md`.
+- Outcome:
+
+### 2026-12-24 — No doctor commission in LabOS, in any country
+- Status: Active. The founder asked Claude to research it and proceed on the result. Design changed; the code still has the ledger (B-083). A lawyer has not confirmed it.
+- Area: product, legal, market
+- Decision: LabOS does not calculate, record or show commission for doctors. It helps a lab win doctors through service: critical results phoned at once, reports on time (shown per doctor), who has sent nobody this month, and a ready message introducing the lab.
+- Why:
+  - India: clause 6.4.1 of the 2002 medical code bars doctors from taking commission for referrals, and 6.4.2 extends it to "specimen or material for diagnostic purposes" (text read at https://ijme.in/articles/the-indian-medical-council-professional-conduct-etiquette-and-ethics-regulations-2002/?galley=html; reported still in force in late October 2026). It is written for doctors, not labs, but the doctor the lab wants would carry the risk.
+  - Abroad (search summaries, not the laws): a crime in the US for all payers (EKRA) and in Australia for pathology; acted against in Kenya, Nigeria and Abu Dhabi. Nothing found for the UK, Germany or the Philippines.
+  - Rivals: Drlogy advertises automatic referral commission in India. The foreign lab software we found advertises result and ordering portals; no commission feature was seen (absence not proven).
+  - What doctors value: speed, result quality, clear reports and being told about problems (US hospital study https://pubmed.ncbi.nlm.nih.gov/27684982/, Rwanda study https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7737678/). No study compared these with commission.
+- Alternatives considered: a setting that is off by default (still puts the ledger in the product, and in every security or legal review); keeping it for India only (the rule is against it there too).
+- Expected result: one product for every country, and a trust argument rivals with a commission engine cannot use. Cost: some Indian labs will ask for it and may choose a rival.
+- How we'll know / review on: count labs that refuse LabOS because of it during the first 20 sales talks. A lawyer confirms before launch.
+- Replaces: the "Proposed" Doctors entry below; the commission part of PRD sections 5, 6 and 8; "commissions are record-keeping only" in `PROGRESS.md`.
+- Docs updated: `docs/product/design-direction.md`, `docs/product/prd.md`, `docs/refactoring-backlog.md` (B-081, B-083), `PROGRESS.md`. `docs/architecture/` still describes the ledger because the code still has it.
+- Outcome: (fill in later)
+
+### 2026-12-24 — Billing is built around money received, money owed and the cash drawer
+- Status: Active (design only). The founder said yes to the daily cash count on 2026-12-24.
+- Area: product
+- Decision: Billing opens on money received today and the unpaid bills of signed reports. A daily cash count is added. The stacked number cards and the income statement are not in the new design; the month view keeps received, spent and what is left.
+- Why: the first lab takes most payments after the report, often in cash, so the daily questions are who owes and whether the drawer is right.
+- Alternatives considered: keeping four number cards (they push the bills down the page); a full income statement (an accountant's job, and the PRD rules out replacing accounting).
+- Expected result: a lab can close the day in under a minute, and trusts the total more than the paper register.
+- How we'll know / review on: the first test in the brother's lab: is the cash counted every day after two weeks? If not, remove it.
+- Replaces: today's billing page with its summary cards and income statement, once built.
+- Docs updated: `docs/product/design-direction.md`, `docs/refactoring-backlog.md` (B-082), `PROGRESS.md`.
+- Outcome: (fill in later)
+
+### 2026-12-24 — Doctors screen is about reports and phone calls; commission is left out of the drawing
+- Status: Superseded by 2026-12-24 (No doctor commission in LabOS, in any country)
+- Area: product, legal
+- Decision: the Doctors screen shows who to phone, who is waiting and how many patients each doctor sent. It shows no commission.
+- Why: India's 2002 medical code, reported still in force in October 2026, is described as barring doctors from commission for referrals. In the US a 2018 law (EKRA) makes paying for lab referrals a crime, up to 10 years in prison. Kenya, Nigeria and Abu Dhabi also act against it.
+  Read as search summaries of law-firm and news pages, not the laws themselves; a lawyer must confirm. A commission ledger on a main screen would also hurt trust with foreign labs.
+- Alternatives considered: drawing the ledger as in today's app; keeping it as a setting that is off by default (the likely choice if the brother's lab needs a record).
+- Expected result: the screen is safe to show in every country, and useful to labs that pay no commission.
+- How we'll know / review on: the founder's answer, and a lawyer before launch.
+- Replaces: nothing yet. PRD section 5 still lists the commission ledger.
+- Docs updated: `docs/product/design-direction.md`, `docs/refactoring-backlog.md` (B-081), `PROGRESS.md`.
+- Outcome: (fill in later)
+
+### 2026-12-24 — Patients pay after the report by default, with an optional advance
+- Status: Active (design only, nothing built)
+- Area: product
+- Decision: New sample starts on "After the report". An advance or the full amount can be taken at registration or at a home visit. The rest is taken on the Report screen.
+- Why: the founder says this is how the brother's lab works: sample first, payment after the report, sometimes money in advance.
+- Alternatives considered: keeping "Paid now" as the default (wrong for the first lab, and staff in a hurry would record money nobody gave).
+- Expected result: fewer wrong "paid" bills, and the amount left is visible when the report is handed over.
+- How we'll know / review on: the first test in the brother's lab. This is one lab; labs abroad may take payment first, so the default may need to become a lab setting.
+- Replaces: "Paid now" as the default in the New sample design.
+- Docs updated: `docs/product/design-direction.md`, `docs/refactoring-backlog.md` (B-080), `PROGRESS.md`.
+- Outcome: (fill in later)
+
+### 2026-12-24 — Typed results save themselves as a draft; home samples need a name check and a label on every tube
+- Status: Active (design only, nothing built). The founder agreed to automatic drafts. The home visit steps are Claude's proposal, waiting for the founder's review.
+- Area: product
+- Decision: Enter results saves a draft while someone types, and never signs by itself. In Home visits, "Samples taken" needs a name and age check, the last meal when a test needs fasting,
+  and a label number for every tube.
+- Why: today typed results are kept only after "Save draft", so an easy Back button could lose them. Tubes from several homes travel in one bag; an unlabelled tube can end up as another patient's result.
+- Alternatives considered: asking "Save before you leave?" (one more question, and no help if the browser closes); leaving labels optional, as in today's app (faster, but unsafe).
+- Expected result: no lost results, and no unlabelled tubes from home visits.
+- How we'll know / review on: the first test in the brother's lab: does the person who visits fill in the steps at the door, or later in the lab? If later, make them shorter.
+- Replaces: the "Save draft" button in the design of 2026-12-23.
+- Docs updated: `docs/product/design-direction.md`, `docs/refactoring-backlog.md` (B-078, B-079), `PROGRESS.md`.
+- Outcome: (fill in later)
+
+### 2026-12-24 — One named way back on every inside screen, and no trail
+- Status: Active (design only, nothing built)
+- Area: product
+- Decision: every screen opened from another has one way back, top left, to where the person came from. Main screens have none. No breadcrumb trail.
+- Why: the founder asked for it. On a computer, New sample, Enter results and Report had none, and on a phone a report opened from a patient went back to Today.
+- Alternatives considered: only the browser's Back button (hidden when the app is installed, and easy to leave the app with); a full trail, as in today's app (the app is two levels deep, so it repeats the menu).
+- Expected result: new staff find their way without asking, and return to the same patient or list.
+- How we'll know / review on: the first test in the brother's lab: does anyone get stuck, or start again from Today? Review if a third level appears.
+- Replaces: the breadcrumb trail in today's lab app, once the redesign is built.
+- Docs updated: `docs/product/design-direction.md`, `docs/refactoring-backlog.md` (B-078), `PROGRESS.md`.
+- Outcome: (fill in later)
+
+### 2026-12-24 — One calmer, more premium style for every screen; test tubes only where someone handles a sample
+- Status: Active (design only, nothing built)
+- Area: product
+- Decision: the founder chose the second Patients design. Its rules go to every screen: one star per screen, problems first, nothing said twice, fewer
+  lines. Tubes are removed beside patients and in past visits. They stay, with the name written, in New sample, Today (computer) and Enter results.
+- Why: the founder found the tubes beside patients messy, and Claude agreed. A tube helps only when someone has to take or find a sample. Cap colours are
+  not the same between makers, so colour alone can mislead a lab abroad.
+- Alternatives considered: the first Patients design (plainer, less to remember); tubes on every screen as our mark (decoration, and crowded).
+- Expected result: a more expensive look for labs abroad, with no loss of speed in result entry.
+- How we'll know / review on: the first test in the brother's lab: can staff find a late sample and the right tube without asking? Do labs abroad comment on the look?
+- Replaces: the tube as our mark on every sample (2026-12-23).
+- Docs updated: `docs/product/design-direction.md`, `PROGRESS.md`.
+- Outcome: (fill in later)
+
+### 2026-12-24 — Result lines appear only on results outside normal while entering; on every numeric result in the printed report
+- Status: Active (design only, nothing built)
+- Area: product
+- Decision: the founder chose version B for Enter results: a thin line with a dot, shown only when a result is low, high or critical, plus words such as
+  "0.2 below normal". Normal results show the word "Normal". The printed report shows the line on every numeric result with a normal range; this part was
+  Claude's recommendation, drawn after the founder chose B without commenting on it.
+- Why: the five-part bar made every Low look equally bad and looked like a slider. While entering, staff need the problems to stand out; on paper, a patient
+  reads slowly and is reassured by seeing the dot inside the normal part.
+- Alternatives considered: version A, a line on every row. It shows where a normal result sits, but adds a line to rows that need no attention.
+- Expected result: staff find the results to check faster, and phones need less scrolling.
+- How we'll know / review on: watch the brother's lab enter results in the first test there; ask if they miss the line on normal results.
+- Open: a pathologist must agree the scale. Each test has its own, so line lengths cannot be compared between tests (the report says so).
+- Replaces: the five-part bar of 2026-12-23.
+- Docs updated: `docs/product/design-direction.md`, `PROGRESS.md`.
+- Outcome:
+
+### 2026-12-23 — Phones get their own components; results use a five-part bar instead of the lane
+- Status: Active for phone components; the five-part bar is Superseded by 2026-12-24
+- Area: product
+- Decision: a phone screen is designed from parts that suit a phone (lists instead of tables, steps instead of a long form, panels from the bottom, a menu
+  bar at the bottom), not the computer page made smaller. Each result shows a bar with five parts (critical, low, normal, high, critical) and its word in one
+  column. The founder approved both, and asked for a more modern, premium look for selling abroad; that look is drawn and still **waiting for a yes**.
+- Why: the founder disliked the lane, most of all on a phone. The strip was too thin there and its labels jumped from side to side on a computer. The first
+  phone screens showed fewer than two patients. Shopify and the NHS both turn tables into lists on small screens. Recommending the lane was Claude's mistake.
+- Alternatives considered: keep the lane (unreadable on phones); scroll tables sideways (Mercury does, and the amount ends up off the screen); React Bits
+  effects in the app (they slow down people who enter results all day; fine for the marketing site).
+- Expected result: staff can read and enter results on a phone without help, and the app looks like nobody else's.
+- How we'll know / review on: watch the first lab's staff use it on their own phones; ask three outsiders which app looks most trustworthy. Review after the first week of real use.
+- Replaces: the lane part of the entry below. Its rules on fixed bars and long text stay, except that phone lists may now cut long test names.
+- Docs updated: `product/design-direction.md`, `product/phone-and-desktop.md`, `PROGRESS.md`.
+- Outcome:
+
+### 2026-12-23 — Result entry uses the lane; fixed bars and long text follow one rule on every screen
+- Status: Partly superseded 2026-12-23 (the lane only; see the entry above)
+- Area: product, design
+- Decision: version B, the lane, for result entry. On every screen the patient (or search) stays at the top and the main button stays on screen; the menu
+  scrolls away. Each screen is one layout for all sizes. Long text is cut only in lists, with the full text on hover and focus; on phones it wraps.
+- Why: the founder took Claude's recommendation and asked what happens on scrolling. A blood count is longer than a laptop screen, and typing a result under
+  the wrong patient is the mistake to prevent, so the name must always be in view.
+- Alternatives considered: A, the bench (each test reads well alone, but the eye must compare many small lines); keeping the whole header fixed (takes too much
+  of a small laptop); separate phone pages (two things to keep equal).
+- Expected result: staff finish a report without scrolling back up, and nobody signs or types under the wrong patient.
+- How we'll know / review on: the same ten-report test at the first lab; count scrolls back up and wrong-patient mistakes.
+- Replaces: the open choice between A and B in the entry below.
+- Docs updated: `docs/product/design-direction.md`, `docs/refactoring-backlog.md`, `PROGRESS.md`.
+- Outcome: (fill in later)
+
+### 2026-12-23 — "The calm lab" is the design direction for the lab app
+- Status: Active
+- Area: product, design
+- Decision: white, quiet screens; one deep blue-green; red only for critical results; IBM Plex Sans; the range line as our own mark. Details are in
+  `docs/product/design-direction.md`. The first screen, result entry, is drawn in two versions; the founder has not chosen one yet.
+- Why: staff look at this app all day, so colour must mean something. The range line shows how far a result is from normal, which a plain table does not.
+- Alternatives considered: the earlier mock-ups (made before a direction was agreed); 3D, glass and scroll effects (slow for daily work); a dashboard of charts.
+- Expected result: a new person can type and sign a blood count without training, and can point out the results that need attention within a few seconds.
+- How we'll know / review on: watch the first lab's staff enter ten real reports; compare the time and mistakes with paper.
+- Replaces: the early mock-ups in `docs/product/ui-review.md`.
+- Docs updated: `docs/product/design-direction.md`, `docs/refactoring-backlog.md`, `PROGRESS.md`.
+- Outcome: (fill in later)
+
+### 2026-12-23 — Twelve outside skills, each with one job, inside this project only
+- Status: Active
+- Area: engineering, design
+- Decision: use the best skill for each job, whoever made it, not only the packs the founder named. Installed as copies in `.claude/skills/`:
+  one from interface-design, four from Emil Kowalski, two from Vercel, three from ECC, one from UI UX Pro Max, one from Google Stitch.
+  Claude follows the "Order for design work" in `docs/claude-code-tools.md` without being told.
+- Why: the founder asked Claude to look for better options and keep everything in this project. `interface-design` is made for management apps,
+  while most design skills are made for marketing pages. Full packs were refused because they add scripts that run by themselves.
+- Expected result: better design and safety checks with no clash between skills.
+- How we'll know / review on: after the first redesigned screen, remove any skill that was not used or gave bad advice.
+- Replaces: the part of "Few Claude Code tools" below that left out ECC and UI UX Pro Max completely.
+- Docs updated: `docs/claude-code-tools.md`.
+- Outcome: (fill in later)
+
+### 2026-12-23 — Few Claude Code tools, chosen by Claude; no full capability registry
+- Status: Active
+- Area: engineering
+- Decision: add only the shadcn skill and the `typescript-lsp` plugin. Claude picks tools for each task. `docs/claude-code-tools.md` records
+  what we chose, rejected and need keys for, instead of listing every capability.
+- Why: Claude Code already chooses skills by their descriptions, and with well over 100 skills many descriptions are cut short. A full list would go out of date.
+- Alternatives considered: ECC, UI UX Pro Max, MotionSites, Stitch, Superpowers, Context7 (reasons on that page); a full `CAPABILITIES.md`.
+- Expected result: the right tool gets used without the founder naming it.
+- How we'll know / review on: 2027-01-31. How often did the founder have to name a tool, and did we miss any rejected one?
+- Replaces: —
+- Extended the same day at the founder's request: the page also says which tools do which job and how they work together.
+- Docs updated: `docs/claude-code-tools.md`, `CLAUDE.md` (rules 12 and 13).
+- Outcome: —
+
 ### 2026-12-23 — The backend chooses the range for the patient's age; built-in ranges are for adults only
 - Status: Active
 - Area: clinical safety, data model
