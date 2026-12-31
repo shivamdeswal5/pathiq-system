@@ -30,6 +30,54 @@ Its purpose is honest review later: what did we expect, what actually happened, 
 
 ---
 
+### 2026-12-31 — Prices start from the lab's own number
+- Status: Active
+- Area: pricing
+- Decision: the price section asks how many samples a lab takes in a day and shows the plan that fits and what one sample costs. Each plan has a card with its own button; the comparison table is removed. We count 25 working days a month. No "most popular" mark, because we have no customers yet. Prices and limits are unchanged.
+- Why: the founder did not like the plain columns and table. A lab owner knows samples a day, not plan names, and "₹1.33 for each sample" is easy to compare with the price of a test.
+- Alternatives considered: only restyling the three columns and the table; a "most popular" plan, which would be untrue.
+- Expected result: more visitors press "Start free" from the prices.
+- How we'll know / review on: 2027-03-31: which plan labs choose, compared with their samples a day.
+- Replaces: the price columns and plan table of the same day.
+- Docs updated: `PROGRESS.md`, `docs/marketing/film-source/README.md`.
+- Outcome:
+
+### 2026-12-31 — Every website claim has a line of proof
+- Status: Active
+- Area: product
+- Decision: `docs/marketing/website-claims.md` lists what the website promises, whether the code does it fully, partly or not, and how we know. Sentences that said more than the code does were changed. "We answer you first" left the price table, because nothing in the product or in our work stands behind it. The website says openly that ranges must be checked by a pathologist and that we do not check registration numbers.
+- Why: a lab trusts us with medical results. One false promise costs more than a missing feature.
+- Alternatives considered: keeping the short, stronger sentences and repairing the product later; that sells something we do not have.
+- Expected result: no lab stops in the free days because the website said something else.
+- How we'll know / review on: 2027-03-31: ask every lab that leaves whether something was not as described.
+- Replaces: the plan table with "We answer you first" of the same day.
+- Docs updated: `PROGRESS.md`, `docs/marketing/website-claims.md` (new).
+- Outcome:
+
+### 2026-12-31 — The website is built: real pictures, an own contact form, and a list of what is missing
+- Status: Active
+- Area: product
+- Decision: the founder approved the film sketch, and `labOS-web` was rebuilt from it. (1) Every picture is the real app, taken by a script with an invented lab, never the real lab's details. (2) The home page lists what Pathiq does not do yet, as large as what it does. (3) The contact form saves to our own backend and shows in the admin panel; no form service. (4) "Start free" is for India; other countries tell us about their lab. (5) `lenis` and `motion` were removed; the story uses `three` and the browser itself. (6) Three-quarters of the film loads only after the first scroll. (7) The legal pages were rewritten without the invented company and the compliance claims.
+- Why: a small new company wins labs by being believed. Rivals promise everything; a lab owner who finds one false promise leaves. The countries in the messages show where to open next, at no cost.
+- Alternatives considered: only a WhatsApp link (many foreign labs would not write first, and we could not count countries); an outside form service (one more company holding contact data); drawn pictures of the app (prettier, but not true).
+- Expected result: visitors understand the product without a call, and foreign labs leave their details before we are open there.
+- How we'll know / review on: 2027-03-31: number of messages by country, and how many visitors from India start the free days.
+- Replaces: the old look and texts of `labOS-web`, including W-001's claims.
+- Docs updated: `PROGRESS.md`, `README.md`, `docs/architecture/system-design.md`, `docs/marketing/film-source/README.md`, the `frontend-standards` skill.
+- Outcome:
+
+### 2026-12-31 — Countries, name and product gaps for the website
+- Status: Active
+- Area: market
+- Decision: the founder said yes to: (1) Nepal, Nigeria and Sri Lanka first, then the Philippines; (2) repairing four product gaps alongside the website: labs outside India, correcting a signed report, our own tax invoice (made-up company details for now), and plan limits that are not enforced; (3) the apps change their name from LabOS to Pathiq together with the website. Filming in the founder's brother's lab comes later, not now.
+- Why: the website must not promise what the product cannot do, and two names look careless to a new customer.
+- Alternatives considered: publishing the website first and repairing the product after; keeping LabOS in the apps.
+- Expected result: a foreign lab that signs up finds what the website shows.
+- How we'll know / review on: before the first email to a foreign lab, go through the website claim by claim against the product.
+- Replaces: the open country question in the entry of 2026-12-30.
+- Docs updated: `PROGRESS.md`, `docs/marketing/film-source/README.md`.
+- Outcome:
+
 ### 2026-12-30 — Real film that plays with the scroll, not a moving photo
 - Status: Active
 - Area: product

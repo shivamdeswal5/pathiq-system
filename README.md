@@ -1,4 +1,4 @@
-# LabOS — Diagnostic Laboratory Operating System
+# Pathiq (working name of the repository: LabOS) — software for small diagnostic labs
 
 > An enterprise-grade, multi-tenant operating system designed for India's independent diagnostic laboratories, delivering clinical precision, real-time phlebotomy workflows, automated B2B GST Rule 46 billing, and NABL/ISO 15189 compliance.
 
@@ -13,7 +13,7 @@ LabOS is organized as an umbrella platform coordinating 4 dedicated applications
 | **`labOS-service`** | [github.com/shivamdeswal5/labOS-service](https://github.com/shivamdeswal5/labOS-service) | NestJS, TypeORM, PostgreSQL | Core Modular Monolith API across 8 DDD bounded contexts. |
 | **`labOS-app`** | [github.com/shivamdeswal5/labOS-app](https://github.com/shivamdeswal5/labOS-app) | Next.js (App Router), Tailwind, shadcn/ui | Laboratory Workstation (accessions, result entry, patient portal). |
 | **`labOS-admin`** | [github.com/shivamdeswal5/pathiq-admin](https://github.com/shivamdeswal5/pathiq-admin) | Next.js, TanStack Query | Super Admin Operations Cockpit (onboarding, billing, UTR verification). |
-| **`labOS-web`** | [github.com/shivamdeswal5/pathiq](https://github.com/shivamdeswal5/pathiq) | Next.js, Vanilla CSS | Marketing, pricing, and public conversion website. |
+| **`labOS-web`** | [github.com/shivamdeswal5/pathiq](https://github.com/shivamdeswal5/pathiq) | Next.js, Tailwind, three.js | The public website: how it works, sample report, pricing, contact. |
 
 ---
 

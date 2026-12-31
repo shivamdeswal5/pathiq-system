@@ -49,7 +49,7 @@ src/
   to `components/shared/` in the same change. Never import one route's `_components` from another route.
 - `features/` holds no JSX. A frontend slice name matches the backend slice:
   `features/reports/finalize-report/` ↔ `labOS-service/src/modules/reports/features/report/finalize-report/`.
-- An app without an API (labOS-web) has no `features/`; its sections live in the route's `_components`, or in
+- labOS-web makes one API call (the contact form) with plain `fetch`, without axios or TanStack Query; its sections live in the route's `_components`, or in
   `components/shared/` when two routes use them.
 - Keep related files together; do not create `types/`, `schemas/` or `utils/` drawers inside a feature.
 
@@ -138,7 +138,7 @@ today's code that it removes. If you cannot, write the plain version. Two cases 
   missing (typed `| null`), and say what is missing in words.
 - **Logic out of the component**: calculations and filters are pure functions in a file beside it, with a unit test when a wrong
   answer would hurt someone (results, ages, money).
-- Files in `components/`, `hooks/` and `lib/` copied between the apps must stay equal (labOS-web's `components/` once it has the new design): change `labOS-app` first, copy, then run `python3 scripts/check-shared-files.py`.
+- Files in `components/`, `hooks/` and `lib/` copied between the apps must stay equal: change `labOS-app` first, copy, then run `python3 scripts/check-shared-files.py`.
 
 ## 6. Access
 

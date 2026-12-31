@@ -115,7 +115,7 @@ This pairs naturally with CQRS: **each Command or Query IS a vertical slice.** W
   - Full SOLID discipline (Open/Closed, Liskov, Interface Segregation) belongs in `docs/conventions/coding-standards.md` as day-to-day coding practice — noted here so it isn't lost.
 - **API style:** REST, versioned (`/api/v1/...`) — not GraphQL. GraphQL's flexibility doesn't pay for its schema/resolver complexity at our scale, and REST is simpler for AI coding tools to work with predictably.
 - **Frontend structure:** all three web apps follow `.claude/skills/frontend-standards/SKILL.md` (since 2026-12-23): a route's UI in
-  its `_components`, shared UI in `components/shared`, API calls only in `features/<area>/<verb-noun>`. `labOS-web` has no API, so no `features/`.
+  its `_components`, shared UI in `components/shared`, API calls only in `features/<area>/<verb-noun>`. `labOS-web` makes one call, the contact form (`features/inquiries/send-inquiry` to `POST /website/inquiries`).
 - **Frontend component layer:** shadcn/ui on top of Tailwind — Radix UI primitives (accessible, unstyled) delivered as code you own in the repo, not an opaque dependency. Fits into `/components/ui`.
 
 ---

@@ -21,9 +21,6 @@ for folder in SHARED:
         path = file.relative_to(SOURCE).as_posix()
         for app in ('labOS-admin', 'labOS-web'):
             copy = ROOT / app / 'src' / path
-            # labOS-web still has the old look. Take this out when it gets the new one.
-            if app == 'labOS-web' and folder == 'components':
-                continue
             if (app, path) in DIFFERENT_ON_PURPOSE or not copy.exists():
                 continue
             compared += 1

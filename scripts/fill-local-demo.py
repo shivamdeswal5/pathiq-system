@@ -39,6 +39,10 @@ VISITS = [
     ('Farida Begum', '51 YRS', 'FEMALE', [LIPID], 2, 4 * DAY, SIGNED, 1, {}),
     ('Arjun Mehta', '33 YRS', 'MALE', [CBC, LFT, KFT], 2, 7 * DAY, SIGNED, 1, {}),
     ('Lakshmi Nair', '57 YRS', 'FEMALE', [HBA1C, SUGAR], 0, 12 * DAY, SIGNED, 1, {'HbA1c (Glycated Hb)': '7.1'}),
+    # The report on the website: a mild anemia, with values that fit together as a doctor would expect
+    ('Grace Okafor', '34 YRS', 'FEMALE', [CBC], 1, 170, SIGNED, 1,
+     {'Hemoglobin (Hb)': '11.6', 'RBC Count': '4.05', 'Packed Cell Volume (PCV)': '36.1', 'Mean Corpuscular Volume (MCV)': '89.1',
+      'Mean Corpuscular Hemoglobin (MCH)': '28.6', 'Mean Corpuscular Hb Conc (MCHC)': '32.1', 'Neutrophils': '58'}),
 ]
 # Signed blood counts of one patient over the years, to show how results change: date, results that are not in the middle of normal
 EARLIER_COUNTS = [
@@ -67,12 +71,12 @@ def call(method, url, body=None, headers=None):
         raise SystemExit(f'{method} {url}: {error.code} {error.read().decode()[:300]}')
 
 
-signed_in = call('POST', login.status['API_URL'] + '/auth/v1/token?grant_type=password', {'email': login.EMAIL, 'password': login.PASSWORD},
+signed_in = call('POST', login.status['API_URL'] + '/auth/v1/token?grant_type=password', {'email': login.OWNER['email'], 'password': login.OWNER['password']},
                  {'apikey': login.status['PUBLISHABLE_KEY']})
 api = lambda method, path, body=None: call(method, API + path, body, {'Authorization': 'Bearer ' + signed_in['access_token']})
 
 # Signing needs a registered doctor; the number is made up and says so.
-api('PATCH', f'/labs/members/{login.OWNER_PROFILE_ID}', {'qualification': 'MD (Pathology)', 'councilRegistrationNumber': 'DEMO/0000'})
+api('PATCH', f'/labs/members/{login.OWNER["id"]}', {'qualification': 'MD (Pathology)', 'councilRegistrationNumber': 'DEMO/0000'})
 for test, minutes in READY_AFTER.items():
     sql(f"UPDATE test_panels SET tat_minutes = {minutes} WHERE lab_id = '{LAB}' AND name = '{test}' AND tat_minutes IS NULL")
 

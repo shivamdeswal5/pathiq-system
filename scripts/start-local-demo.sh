@@ -14,8 +14,8 @@ trap 'kill $(jobs -p) 2>/dev/null' EXIT
 (cd "$root/labOS-admin" && npm run build) & build_admin=$!
 wait "$build_backend"; wait "$build_app"; wait "$build_admin"
 
-# The demo script makes many requests in a short time.
-PORT=8090 APP_PUBLIC_URL=http://localhost:3001 CORS_ORIGIN=http://localhost:3001,http://localhost:3002 THROTTLE_LIMIT=5000 "$root/scripts/run-backend-local.sh" &
+# localhost:3012 is the website; www.pathiq.in is for take-website-pictures.mjs. The demo script makes many requests in a short time.
+PORT=8090 APP_PUBLIC_URL=http://localhost:3001 CORS_ORIGIN=http://localhost:3001,http://localhost:3002,http://localhost:3012,http://www.pathiq.in THROTTLE_LIMIT=5000 "$root/scripts/run-backend-local.sh" &
 until curl -sf http://localhost:8090/api/v1/health >/dev/null; do
   jobs -rp | grep -q . || { echo "The backend did not start."; exit 1; }
   sleep 1

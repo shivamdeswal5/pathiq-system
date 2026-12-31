@@ -22,14 +22,14 @@ function blur() { const c = document.createElement('canvas'); c.width = 256; c.h
 
 export function makeTube(renderer, { clear }) {
   const group = new THREE.Group(), spin = new THREE.Group(); group.add(spin); const fades = [], add = (geo, mat, order = 0) => { const m = new THREE.Mesh(geo, mat); m.renderOrder = order; spin.add(m); fades.push(mat); return m; };
-  const plastic = new THREE.MeshPhysicalMaterial({ color: '#7450ad', roughness: .5, clearcoat: .18, clearcoatRoughness: .5, envMapIntensity: .75 });
+  const plastic = new THREE.MeshPhysicalMaterial({ color: '#8a80b8', roughness: .5, clearcoat: .18, clearcoatRoughness: .5, envMapIntensity: .75 });
   const rib = new THREE.Shape(), n = 56; for (let i = 0; i <= n * 6; i++) { const a = (i / (n * 6)) * Math.PI * 2, r = .588 + .011 * Math.tanh(2.2 * Math.cos(a * n)); rib[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
   add(new THREE.ExtrudeGeometry(rib, { depth: .92, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2).translate(0, CAP + .26, 0), plastic);
   add(new THREE.LatheGeometry([V(.515, CAP), V(.6, CAP), V(.618, CAP + .02), V(.618, CAP + .25), V(.6, CAP + .28), V(.58, CAP + .28)], 96), plastic);
   add(new THREE.LatheGeometry([V(.58, TOP - .3), V(.6, TOP - .29), V(.604, TOP - .07), V(.585, TOP - .02), V(.55, TOP), V(.4, TOP), V(.37, TOP - .06), V(.36, TOP - .16), V(0, TOP - .16)], 96), plastic);
   const planes = [new THREE.Plane()], inner = [...round(R - .055, BOTTOM + .055, CAP + .3), V(0, CAP + .3)];
-  const blood = new THREE.MeshPhysicalMaterial({ color: '#6b0010', roughness: .3, clearcoat: .35, envMapIntensity: .28, clippingPlanes: planes });
-  add(new THREE.LatheGeometry(inner, 72), blood, 1); add(new THREE.LatheGeometry(inner, 72), new THREE.MeshBasicMaterial({ color: '#8a0f1c', side: THREE.BackSide, clippingPlanes: planes }), 1);
+  const blood = new THREE.MeshPhysicalMaterial({ color: '#52000c', roughness: .3, clearcoat: .35, envMapIntensity: .28, clippingPlanes: planes });
+  add(new THREE.LatheGeometry(inner, 72), blood, 1); add(new THREE.LatheGeometry(inner, 72), new THREE.MeshBasicMaterial({ color: '#6e0a16', side: THREE.BackSide, clippingPlanes: planes }), 1);
   const glass = clear ? new THREE.MeshPhysicalMaterial({ color: '#f4fbfb', roughness: .03, transmission: 1, thickness: .16, ior: 1.36, specularIntensity: 1, envMapIntensity: 1.25, clearcoat: 1, clearcoatRoughness: .02 }) : new THREE.MeshPhysicalMaterial({ color: '#e4f1f1', roughness: .04, transparent: true, opacity: .2, envMapIntensity: 1.8, clearcoat: 1, depthWrite: false });
   const g = add(new THREE.LatheGeometry(round(R, BOTTOM, CAP + .3), 96), glass, 3); fades.pop();
   const steps = 96, paper = add(new THREE.CylinderGeometry(R + .008, R + .008, 1.86, steps, 1, true, -2.1, 4.2).translate(0, -.12, 0), new THREE.MeshStandardMaterial({ map: sticker(renderer), roughness: .72, envMapIntensity: .8, side: THREE.DoubleSide }), 4);
