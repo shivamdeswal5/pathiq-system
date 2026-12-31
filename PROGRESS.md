@@ -9,6 +9,8 @@ _Last updated: 2026-12-31 (session 35)_
 
 - **Stage:** product mostly built (~70k lines across 4 apps), with **zero paying customers**. Next goal: launch and sell.
 - **Current work:** the redesigns of `labOS-app`, `labOS-admin` and `labOS-web` are built, and all apps are called Pathiq. Findings: `docs/refactoring-backlog.md`.
+- **Website, waiting for the founder (2026-12-31, evening):** they do not like the pricing page and section. A working sketch of a new page is in `docs/marketing/proposal/pricing.html` (run `python3 -m http.server 4173` in that folder): the 3D tube fills with the samples a day, one price beside it, three rows, app pictures. **Do not change the website's pricing before they approve it.** Ideas not yet agreed: the visitor's lab name on the sample report, a closer look at Today, pictures in "What it does today".
+- **Starter now takes 1,250 samples a month** (founder, 2026-12-31): changed in the plan seed, the website and the docs. The local database was not running, so its Starter row still says 500 until it is rebuilt.
 - **START HERE NEXT:** the four product repairs the founder agreed to on 2026-12-31, in this order:
   1. **Our own tax invoice:** made-up company details in `subscription-invoice-pdf-generator.service.ts` (B-057). A lab is charged exactly the listed price, but the plan-change preview adds 18% GST: decide which is right (B-058). The website says nothing about tax until then.
   2. **Correcting a signed report:** the backend can (`amend-report`), the app has no screen for it, though it says it can.

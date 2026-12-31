@@ -30,6 +30,18 @@ Its purpose is honest review later: what did we expect, what actually happened, 
 
 ---
 
+### 2026-12-31 — Starter takes 1,250 samples a month
+- Status: Active
+- Area: pricing
+- Decision: the founder said yes to raising Starter from 500 to 1,250 samples a month (50 a day, 25 working days) for the same ₹499. Growth and Scale keep their prices and limits; they are sold on people, sent-out tests and home visits.
+- Why: our main customer takes 10 to 50 samples a day. At 30 a day we asked ₹999, while Flabs lists ₹500 + GST for up to 15,000 bills a year (flabslis.com/pricing, seen 2026-12-31).
+- Alternatives considered: keeping 500 and being dearer than a known rival for our main customer; lowering the price of Growth.
+- Expected result: most small labs take Starter; less income from labs that would have paid ₹999, more labs that start.
+- How we'll know / review on: 2027-03-31: which plan labs take, and why others leave.
+- Replaces: the Starter limit in the entry below ("Prices and limits are unchanged").
+- Docs updated: `docs/architecture/billing-and-payments.md`, `PROGRESS.md`.
+- Outcome:
+
 ### 2026-12-31 — Prices start from the lab's own number
 - Status: Active
 - Area: pricing

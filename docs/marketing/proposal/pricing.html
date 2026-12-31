@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Pathiq pricing, sketch</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="base.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<style>
+:root{--g:max(5vw,20px);--quiet:#40565c;--rule:#d3dee0}
+.nav{color:var(--ink);padding:18px var(--g);background:#eef3f3f5;transition:background .3s}.nav.white{background:#fffffff5}.nav a:not(.btn):hover{text-decoration:underline;text-underline-offset:5px}
+h2{font-size:clamp(38px,5vw,80px)}.quiet{color:var(--quiet)}
+/* 1. The scene */
+#scene{display:grid;grid-template:"head tube price" auto "ask tube price" auto "more tube price" 1fr/minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);column-gap:3vw;min-height:100svh;padding:clamp(96px,13vh,140px) var(--g) clamp(28px,5vh,56px)}
+.head{grid-area:head}.head h1{font-size:clamp(38px,min(4.6vw,8.4vh),76px);max-width:11ch}
+.ask{grid-area:ask;margin-top:clamp(24px,5vh,56px)}.ask label{display:flex;align-items:baseline;gap:14px;font-size:20px}.ask output{font-size:clamp(52px,min(5.4vw,10vh),88px);font-weight:500;letter-spacing:-.05em;line-height:1;min-width:1.7ch;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;width:100%;height:44px;background:none;margin-top:6px;cursor:grab;touch-action:pan-y}input[type=range]:active{cursor:grabbing}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(to right,#7d1420 var(--at),#cbd8da var(--at))}input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(to right,#7d1420 var(--at),#cbd8da var(--at))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:32px;height:32px;margin-top:-13px;border-radius:50%;background:var(--teal);border:8px solid #fff;box-shadow:0 2px 10px #06323a55}input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--teal);border:8px solid #fff;box-shadow:0 2px 10px #06323a55}
+:is(input,button):focus-visible,.pick label:has(:focus-visible){outline:3px solid var(--teal);outline-offset:3px;border-radius:12px}
+.more{grid-area:more;margin-top:clamp(14px,2.6vh,28px);border-top:1px solid var(--rule)}.more>*{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-bottom:1px solid var(--rule);cursor:pointer}
+.more input{width:24px;height:24px;accent-color:var(--teal);margin:0 10px}.step{display:flex;align-items:center;gap:4px;cursor:auto}.step b{min-width:2ch;text-align:center;font-size:19px;font-variant-numeric:tabular-nums}.step button{width:44px;height:44px;border:0;background:none;font:500 26px/1 inherit;color:var(--teal);cursor:pointer;font-size:26px}.step button:disabled{color:#a9b9bc;cursor:default}
+.tube{grid-area:tube;position:relative;min-height:440px}.tube canvas{position:absolute;inset:0;width:100%;height:100%;cursor:ns-resize}
+.zone{position:absolute;left:73%;padding-left:16px;border-left:3px solid #c5d4d6;display:flex;align-items:center;font-size:17px;color:#52666c;transition:color .3s,border-color .3s;pointer-events:none}.zone.on{border-color:var(--teal);color:var(--ink);font-weight:600}
+.price{grid-area:price;align-self:center}.price h2{font-size:clamp(26px,2.4vw,36px);letter-spacing:-.03em}.price .n{font-size:clamp(72px,min(8.6vw,17vh),150px);font-weight:500;letter-spacing:-.055em;line-height:.95;margin:10px 0 8px -.04em}.price .why{min-height:3em;max-width:30ch;margin-top:14px;font-size:18px}
+.pick{border:0;padding:4px;margin:20px 0 22px;display:flex;width:fit-content;border-radius:99px;background:#dfe9e9}.pick label{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;font-weight:600;cursor:pointer}.pick label:has(:checked){background:#fff;box-shadow:0 1px 4px #06323a2b}.pick input,.sr{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+.price .btn{min-height:56px;padding:0 30px;font-size:18px}.price small{display:block;margin-top:12px;font-size:16px;color:var(--quiet)}
+/* 2. The next part slides over the scene */
+#over{position:relative;z-index:2;background:#fff;padding:clamp(72px,9vw,140px) var(--g);transform-origin:50% 0}
+.rows{list-style:none;padding:0;margin-top:clamp(28px,4vw,60px);border-top:2px solid var(--ink)}.rows li{display:grid;grid-template-columns:1.1fr .9fr 1.9fr 1fr auto;gap:2vw;align-items:center;padding:28px 24px;margin:0 -24px;border-bottom:1px solid var(--rule);transition:background .35s}.rows li.on{background:#dff3f1;border-radius:18px;border-color:transparent}
+.rows h3{font-size:clamp(26px,2.3vw,36px);font-weight:500;letter-spacing:-.03em;line-height:1.1}.rows b{font-size:clamp(34px,3.2vw,52px);font-weight:500;letter-spacing:-.045em;line-height:1;display:block}.rows .tag{visibility:hidden;font-weight:600;color:var(--teal);white-space:nowrap}.rows .on .tag{visibility:visible}
+/* 3. Pictures */
+.every,.free,.note{position:relative;z-index:2}.every{background:#fff;padding:0 var(--g) clamp(72px,9vw,140px)}.every>p{font-size:19px;max-width:44ch;margin-top:18px}
+.shots{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;margin-top:clamp(28px,4vw,60px)}figure{border-radius:28px;overflow:hidden;background:var(--ground);position:relative;display:flex;flex-direction:column}figcaption{padding:clamp(24px,2.6vw,42px) clamp(24px,2.6vw,42px) 24px;font-size:18px;color:var(--quiet);max-width:46ch}figcaption strong{display:block;font-size:clamp(24px,2.1vw,34px);font-weight:500;letter-spacing:-.03em;line-height:1.1;color:var(--ink);margin-bottom:8px}
+.a{grid-column:span 7;height:min(52vw,760px)}.b{grid-column:span 5;height:min(52vw,760px)}.c{grid-column:span 6}.a img{width:74%;margin:auto auto 0;box-shadow:0 30px 70px -30px #06323a77;flex:1;object-fit:cover;object-position:top}.b{background:var(--deep)}.b figcaption{color:var(--soft)}.b strong{color:#fff}.b img{flex:1;min-height:0;width:min(66%,330px);margin:0 auto;object-fit:cover;object-position:top;border-radius:34px 34px 0 0;border:8px solid #0c2329;border-bottom:0}
+.c img{width:112%;max-width:none;margin:12px 0 0 clamp(24px,2.6vw,42px);border-radius:14px 0 0 0;aspect-ratio:16/9.4;object-fit:cover;object-position:left top;box-shadow:0 20px 60px -30px #06323a77}
+/* 4. Free days */
+.free{background:var(--ground);padding:clamp(72px,9vw,140px) var(--g)}.line{list-style:none;padding:0;margin-top:clamp(28px,4vw,56px);display:grid;grid-template-columns:14fr 3fr 8fr;gap:6px}.line li{border-top:10px solid var(--teal);padding:18px 16px 0 0}.line li:nth-child(2){border-color:#e0a02f}.line li:nth-child(3){border-color:#c5d4d6}.line h3{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.free>p{margin-top:56px;font-size:19px;max-width:56ch}.note{background:var(--deep);color:var(--soft);padding:26px var(--g);font-size:15px}
+@media(min-width:901px) and (min-height:680px){#scene{position:sticky;top:0;height:100svh}}
+@media(max-width:900px){#scene{grid-template:"head head" auto "ask ask" auto "price tube" auto "more more" auto/minmax(0,1.5fr) minmax(0,1fr);min-height:0;padding-top:96px;row-gap:0}.tube{min-height:330px;margin-top:10px}.zone{display:none}.price{align-self:center}.price .n{font-size:clamp(60px,19vw,110px)}.price .btn{padding:0 24px}.pick label{padding:0 13px;font-size:16px}
+.rows li{grid-template-columns:1fr auto;gap:10px 16px}.rows .adds{grid-column:1/-1}.rows .tag{display:none}.rows .on .tag{display:block}.a,.b,.c{grid-column:1/-1;height:auto}.a img{width:84%;aspect-ratio:1/1.05;flex:none}.b img{flex:none;aspect-ratio:1/1.5;width:70%}.line{grid-template-columns:1fr;gap:22px}}
+</style></head><body>
+<nav class="nav"><b>Pathiq</b><a href="story.html">Home</a><a href="#top">Pricing</a><a class="btn" href="#plans">Start free</a></nav>
+<main id="top">
+<section id="scene" aria-label="Find your price">
+  <div class="head"><h1>Pay for the size of your lab.</h1></div>
+  <div class="ask"><label for="s"><output id="count" for="s">30</output> samples a day</label><input id="s" type="range" min="0" max="16" value="4"></div>
+  <div class="more">
+    <div style="cursor:auto"><span id="pl">People who work with Pathiq</span><span class="step" role="group" aria-labelledby="pl"><button id="less" aria-label="One person less">−</button><b id="people" aria-live="polite">2</b><button id="plus" aria-label="One person more">+</button></span></div>
+    <label>We send tests to other labs<input type="checkbox" id="out"></label>
+    <label>We collect samples at home<input type="checkbox" id="home"></label>
+  </div>
+  <div class="tube"><canvas id="c" aria-hidden="true"></canvas><div class="zone">Starter</div><div class="zone">Growth</div><div class="zone">Scale</div></div>
+  <div class="price"><h2 id="name">Starter</h2><p class="n" id="n">₹499</p><p class="quiet" id="per">a month</p><p class="why" id="why" aria-live="polite"></p>
+    <fieldset class="pick"><legend class="sr">How you pay</legend><label><input type="radio" name="y" checked>By month</label><label><input type="radio" name="y" id="year">By year</label></fieldset>
+    <a class="btn" href="#plans">Start free</a><small>14 days free. No card number.</small></div>
+</section>
+<section id="over"><h2 id="plans">Three plans.</h2><ul class="rows" id="rows"></ul></section>
+<section class="every"><h2>In every plan.</h2><p class="quiet">The smallest lab gets the same report as the biggest. These are pictures of the real product, with made-up patients.</p>
+<div class="shots">
+<figure class="a"><figcaption><strong>Your report, on your letterhead</strong>Set the space at the top in millimetres. Print it, or send the PDF.</figcaption><img src="img/p-paper.webp" alt="A signed report on A4 paper with one low result marked"></figure>
+<figure class="b"><figcaption><strong>The patient understands it</strong>What is outside normal comes first, in English or Hindi.</figcaption><img src="img/p-phone.webp" alt="The same report on a phone"></figure>
+<figure class="c"><figcaption><strong>Odd results stand out</strong>Every number is compared with the normal range while you type.</figcaption><img src="img/p-results.webp" alt="Entering results in Pathiq"></figure>
+<figure class="c"><figcaption><strong>You know who still owes</strong>Bills, part payments, and cash, UPI and card apart.</figcaption><img src="img/p-billing.webp" alt="The billing page in Pathiq"></figure>
+</div></section>
+<section class="free"><h2>The first 14 days are free.</h2><ol class="line"><li><h3>Day 1 to 14</h3><p class="quiet">Use everything, whichever plan you take later.</p></li><li><h3>3 more days</h3><p class="quiet">If you need time to pay.</p></li><li><h3>Without a plan</h3><p class="quiet">No new samples. The reports you have still open, print and can be finished.</p></li></ol>
+<p class="quiet">These prices are for labs in India. In other countries we set the price together with the first labs, so tell us about yours.</p></section>
+</main><p class="note">Sketch for the founder, not the website. The buttons do not open anything.</p>
+<script type="module" src="lib/price.js"></script></body></html>

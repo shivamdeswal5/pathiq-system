@@ -35,11 +35,11 @@ export function makeTube(renderer, { clear }) {
   const steps = 96, paper = add(new THREE.CylinderGeometry(R + .008, R + .008, 1.86, steps, 1, true, -2.1, 4.2).translate(0, -.12, 0), new THREE.MeshStandardMaterial({ map: sticker(renderer), roughness: .72, envMapIntensity: .8, side: THREE.DoubleSide }), 4);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 7.3), new THREE.MeshBasicMaterial({ map: blur(), transparent: true, depthWrite: false, toneMapped: false })); shadow.renderOrder = -5;
 
-  // Blood stays level: find the height below which 80% of the inside lies, whichever way the tube is held
+  // Blood stays level: find the height below which that part of the inside lies (80% in the story), whichever way the tube is held
   const pts = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; while (pts.length < 700) { const x = rnd() * 2 - 1, z = rnd() * 2 - 1, y = mix(BOTTOM + .055, CAP + .3, rnd()), r = R - .055, low = BOTTOM + .055 + r; if (x * x + z * z < 1 && (y > low || (x * r) ** 2 + (z * r) ** 2 + (y - low) ** 2 < r * r)) pts.push(new THREE.Vector3(x * r, y, z * r)); }
   function mix(a, b, t) { return a + (b - a) * t; } const up = new THREE.Vector3(), q = new THREE.Vector3(), h = new Float32Array(pts.length);
   return { group, spin, shadow, length: TOP - BOTTOM,
-    liquid(slosh) { group.updateMatrixWorld(true); up.set(Math.sin(slosh), Math.cos(slosh), 0); pts.forEach((v, i) => { h[i] = q.copy(v).applyMatrix4(spin.matrixWorld).dot(up); }); h.sort(); planes[0].normal.copy(up).negate(); planes[0].constant = h[Math.floor(pts.length * .8)]; },
+    liquid(slosh, fill = .8) { group.updateMatrixWorld(true); up.set(Math.sin(slosh), Math.cos(slosh), 0); pts.forEach((v, i) => { h[i] = q.copy(v).applyMatrix4(spin.matrixWorld).dot(up); }); h.sort(); planes[0].normal.copy(up).negate(); planes[0].constant = h[Math.floor((pts.length - 1) * fill)]; },
     label(t) { paper.visible = t > .01; paper.geometry.setDrawRange(0, Math.round(steps * t) * 6); },
     show(o) { group.visible = o > .01; g.visible = o > .5; for (const m of fades) { m.transparent = o < 1; m.opacity = o; } } };
 }

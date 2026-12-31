@@ -404,7 +404,7 @@ In enterprise SaaS, plans are **never** arbitrary rows in a database table where
 
 | Plan Slug | Target Diagnostic Lab | Monthly INR | Yearly INR | Staff Limit | Samples/Mo | Key Entitlements |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`STARTER`** | Small 1–2 technician standalone lab | **₹499** | **₹4,990** | 2 Users | 500 | Barcode labels, A4 millimeter letterhead calibration, WhatsApp sharing, referring doctors. |
+| **`STARTER`** | Small 1–2 technician standalone lab | **₹499** | **₹4,990** | 2 Users | 1,250 | Barcode labels, A4 millimeter letterhead calibration, WhatsApp sharing, referring doctors. |
 | **`GROWTH`** | Established lab with doctor network | **₹999** | **₹9,990** | 6 Users | 2,000 | All Starter + NABL 5.8 Reference Lab Send-Outs, Barcode scanner sync, Diagnostic P&L. |
 | **`SCALE`** | High-volume center with home riders | **₹1,999** | **₹19,990** | 20 Users | 10,000 | All Growth + home collections and priority support. |
 
