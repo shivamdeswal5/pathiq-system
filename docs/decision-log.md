@@ -30,6 +30,135 @@ Its purpose is honest review later: what did we expect, what actually happened, 
 
 ---
 
+### 2026-12-30 — Real film that plays with the scroll, not a moving photo
+- Status: Active
+- Area: product
+- Decision: the opening of the website uses real film of a person having blood taken. It moves forward and back with the scroll. Source for now: free Pexels clips. Building starts on the next working day.
+- Why: the founder saw at once that the sketch only moved a photo. Real people and a real room build more trust than AI pictures.
+- Alternatives considered: AI video (costs credits, can look false); our own film in the brother's lab (best, needs a day of filming; can replace the clips later).
+- Expected result: the opening feels like a real lab.
+- How we'll know / review on: five lab owners before launch; loading time on a real phone.
+- Replaces: the photos in the entry below.
+- Docs updated: `docs/marketing/film-source/README.md`, `PROGRESS.md`.
+- Outcome:
+
+### 2026-12-30 — The website is the hybrid, light, and opens with a blood draw
+- Status: Active; the second sketch waits for the founder's yes
+- Area: product
+- Decision: the founder chose the hybrid direction. They asked for a woman taking blood as a scene in the scroll, a smoother tube and a light page. The sketch opens with that photo; it closes around the tube, which becomes the 3D tube.
+- Why: a person gives the page warmth and shows at once what a lab does. A photo with movement looks more real than a 3D person, which would look like a doll at the budget and page weight we have.
+- Alternatives considered: a modelled 3D woman (weeks of a specialist's work, and heavy); a film (heavy on a phone, needs a shoot); no person at all, as first advised.
+- Expected result: visitors understand within seconds that this is for a lab, and keep scrolling.
+- How we'll know / review on: show it to five lab owners before launch.
+- Replaces: "no needle opening, no AI people" in the first proposal. AI pictures are used in the sketch only; the photos for the launch are still open.
+- Docs updated: `docs/marketing/proposal/`, `PROGRESS.md`.
+- Outcome:
+
+### 2026-12-30 — Pathiq is the working name; a better name and logo come later
+- Status: Active
+- Area: product
+- Decision: the founder keeps Pathiq as the name for now. Research for a final name and logo comes later. Until then every app keeps its name in as few places as possible.
+- Why: the website can be built without the final name, and choosing one needs its own research, with trademark and domain checks.
+- Alternatives considered: LabOS (other companies already use it).
+- Expected result: changing the name later is a small task.
+- How we'll know / review on: before the domain is bought.
+- Replaces: "It is called LabOS, not Pathiq" in the admin panel entry of the same day. The apps still say LabOS until they are changed.
+- Docs updated: `docs/marketing/proposal/`, `PROGRESS.md`.
+- Outcome:
+
+### 2026-12-30 — As many foreign countries as we can serve; which ones follows from research
+- Status: Active; the country groups wait for the founder's yes
+- Area: market
+- Decision: the founder wants to go to the largest possible number of foreign countries, chosen by research. Proposed: Nepal, Nigeria and Sri Lanka first, then the Philippines; Kenya, the Emirates and Zambia not now; US, EU and similar later.
+- Why: the limit is whether patient data may be stored abroad. Kenya's Digital Health Act, section 47, allows it only for health tourism. See `docs/marketing/country-research.md`.
+- Alternatives considered: one country only (slower to learn); every country at once (illegal in some, and nobody to support them).
+- Expected result: one product with settings per lab, opened country by country.
+- How we'll know / review on: labs that start a trial in the first two countries within three months of launch.
+- Replaces: would change PRD §3.2 and the entry of 2026-09-03 once agreed. The PRD is unchanged so far.
+- Docs updated: `docs/marketing/country-research.md`, `docs/marketing/proposal/`, `PROGRESS.md`.
+- Outcome:
+
+### 2026-12-30 — The owner gets one row on Today, not a second dashboard
+- Status: Active
+- Area: product
+- Decision: Today shows the owner, and nobody else, one row under the big number: received today, to collect (signed reports only), patients today, and, only when there are any, home visits left and sent-out tests waiting. Each number opens its page and follows that page's rule.
+- Why: Today told staff what to do next, but an owner had to open four pages to know how the day goes. The day's money is not for every member of staff.
+- Alternatives considered: a separate owner page (in a lab of 1–3 people the owner also works on Today, and would have two first pages); charts (the money of the month is already in Billing).
+- Expected result: the owner knows the day from the first screen, also on a phone when away from the lab.
+- How we'll know / review on: ask the first lab after two weeks which of the numbers they look at; remove those nobody uses.
+- Replaces: adds to "Today replaces the dashboard" of 2026-12-24, which stays.
+- Docs updated: `design-direction.md`, `FEATURE_INVENTORY.md`, `PROGRESS.md`, `billing.openapi.yaml`.
+- Outcome:
+
+### 2026-12-30 — The admin panel answers "which lab must I phone today?"
+- Status: Active
+- Area: product
+- Decision: `labOS-admin` gets the lab app's look, with the lab app's own components. The first page puts the labs that need a call on top (no sample yet, stopped using it, trial ending, payment due) and shows how much each lab uses LabOS. It is called LabOS, not Pathiq.
+- Why: with a few small labs, our edge is that a person notices and phones before the lab gives up. The old panel showed only plans and payments, not whether a lab works with LabOS.
+- Alternatives considered: charts of income and growth (useless with a handful of labs); an outside tool for customer care (cost, and lab data leaves us).
+- Expected result: every new lab that has no sample after some days gets a call.
+- How we'll know / review on: after the first five labs, how many trials registered samples in the second week.
+- Docs updated: `FEATURE_INVENTORY.md`, `refactoring-backlog.md`, `PROGRESS.md`.
+- Outcome:
+
+### 2026-12-30 — The admin panel opens on an overview of the whole business
+- Status: Active
+- Area: product
+- Decision: the first page shows what paying labs bring in each month, what was received, what waits for us (labs to phone, transfers, faults), and one table of every lab with its plan, until when it works, what it paid in all and its samples. The list with the details of one lab moved to its own page, Labs. A paying lab whose time ends within 3 days is now also a lab to phone.
+- Why: the founder could not see in one place who bought which plan and what LabOS earns. The page also opened on one lab nobody had chosen.
+- Alternatives considered: charts of growth (with fewer than about 20 labs they show one or two payments moving); only a total on the Payments page (does not say who pays).
+- Expected result: one look in the morning is enough to know the money and the calls of the day.
+- How we'll know / review on: at 20 paying labs, look again at charts, and at how many labs leave each month.
+- Replaces: the part "the first page puts the labs that need a call on top" of the entry "The admin panel answers…" of the same day. Those labs now stand in the box "To do".
+- Docs updated: `FEATURE_INVENTORY.md`, `PROGRESS.md`.
+- Outcome:
+
+### 2026-12-30 — Starting a plan is saved whole or not at all, and a bank reference counts once
+- Status: Active
+- Area: architecture
+- Decision: the plan, the payment, the invoice and the history line are one database transaction with locked rows. The database itself refuses a second payment with the same bank reference. All real invoices take their number from one counter.
+- Why: a crash halfway could leave a lab that paid without its invoice, and two approvals at the same moment could credit one transfer twice. Numbers taken from the clock could clash.
+- Alternatives considered: `@Transactional()` (decision D2) is still the plan, but it is not wired into the app yet and would touch every module; this uses the same way as online payments.
+- Expected result: no payment ever has to be repaired by hand.
+- How we'll know / review on: compare the bank statement with the invoices after the first ten payments.
+- Docs updated: `billing-and-payments.md`, `refactoring-backlog.md`, `PROGRESS.md`.
+- Outcome:
+
+### 2026-12-30 — Everything LabOS staff do to a lab is kept, and risky steps are harder
+- Status: Active
+- Area: architecture
+- Decision: a table `admin_actions` keeps who did what, when and why. Deleting practice records needs the lab's name typed, checked by the backend. A reported bank transfer can be refused with a reason. Looking at the list of labs no longer starts trials.
+- Why: opening a lab as its owner shows patient data, and a deletion cannot be undone; before this both were only in the server log. A transfer that never arrived stayed on the list for ever.
+- Alternatives considered: the server log only (gets deleted, a lab cannot be shown it).
+- Expected result: when a lab asks "who was in our data?", we can answer. Something to say when selling on trust.
+- How we'll know / review on: the first time a lab asks.
+- Replaces: "admin actions in the server log" (B-011, B-063).
+- Docs updated: `data-model.md`, `erd.md`, `system-design.md`, `billing-and-payments.md`.
+- Outcome:
+
+### 2026-12-30 — The patient's page shows the signed results in plain words, without AI text
+- Status: Active
+- Area: product
+- Decision: The page behind the link says first whether to see a doctor, then shows what is outside normal, in English or Hindi. Every sentence is fixed text. The AI summary is gone from the page and from the marketing site. "All your results are normal" appears only when every result was compared with a range.
+- Why: a patient must not read medical text that nobody checked, and patient data should not go to an outside AI for it.
+- Alternatives considered: keeping the AI text with a warning (nobody reads the warning); a sentence per test about what it is (waits for a doctor's approval, B-085).
+- Expected result: fewer calls to the lab asking what the report says. This is what a patient sees of the lab, so it also helps the lab stand out.
+- How we'll know / review on: ask the brother's lab after the first month how many patients still phone about their report.
+- Replaces: the AI summary for patients. The wider AI decision (B-008) stays open.
+- Docs updated: `refactoring-backlog.md`, `PROGRESS.md`.
+- Outcome:
+
+### 2026-12-30 — Bills print on A4, A5 or a small roll, chosen on each computer
+- Status: Active
+- Area: product
+- Decision: The bill opens as a page with the paper, the amount due and "Take payment". The paper size is remembered in that browser, not in the lab's settings.
+- Why: the size belongs to the printer beside the computer; a lab can have two.
+- Alternatives considered: one setting for the whole lab.
+- Expected result: the size is chosen once per computer.
+- How we'll know / review on: the first lab with a roll printer; the 80 mm size was only checked as a PDF.
+- Docs updated: `refactoring-backlog.md`, `phone-and-desktop.md`, `PROGRESS.md`.
+- Outcome:
+
 ### 2026-12-24 — A critical result stays on the list until someone says the doctor was told
 - Status: Active
 - Area: product

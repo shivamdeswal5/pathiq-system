@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Follow one sample</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="base.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<style>
+body{background:var(--deep)}#bg{position:fixed;inset:0;z-index:-2;background:var(--deep)}#light{position:fixed;inset:0;z-index:-2;background:var(--ground);opacity:0}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+section{position:relative;z-index:1;height:190vh}.pin{position:sticky;top:0;height:100vh;height:100svh;padding:0 max(4vw,18px);display:grid;align-items:center;color:#fff;overflow:clip}
+#hero{height:150vh}h1{font-size:clamp(54px,10.4vw,176px);max-width:7.2ch}h2{font-size:clamp(38px,5vw,80px);max-width:11ch}
+.lead{font-size:clamp(17px,1.5vw,22px);color:var(--soft);max-width:35ch;margin:22px 0 30px}
+.cta{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.time{font-size:clamp(17px,1.4vw,21px);color:var(--mint);margin-bottom:12px;font-variant-numeric:tabular-nums}
+.r{justify-self:end;width:min(37vw,560px)}.shot{position:absolute;border-radius:16px;box-shadow:0 40px 90px -30px #00151acc;width:min(58vw,1050px);z-index:0}
+.t{width:var(--w)}.sm{display:none}.lit{color:var(--ink)}.lit .lead{color:#40565c}.lit .time{color:var(--teal)}
+.phone{position:absolute;left:50%;top:50%;translate:-50% -50%;height:min(82vh,780px);border-radius:38px;border:9px solid #0c2329;box-shadow:0 40px 80px -30px #06323a88}
+#end{height:auto;background:#fff;color:var(--ink);z-index:2;padding:14vh max(4vw,18px) 12vh}#end h2{max-width:14ch}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4vw;margin:8vh 0}.three p{color:#40565c;margin-top:8px}.three strong{font-size:22px;letter-spacing:-.02em}
+.small{font-size:15px;color:#52666c;margin-top:7vh}
+@media(max-width:800px){.pin{align-items:end;padding-bottom:7vh}.r{width:100%;justify-self:start}.shot{width:150vw;max-width:none;top:13vh;left:18px!important;right:auto!important}.t{width:100%}.phone,.sm{display:block;height:50vh;top:36%}.shot{display:none}.time{margin-bottom:6px}h2{font-size:40px}.three{grid-template-columns:1fr}.lead{margin:12px 0 18px}#hero .lead{max-width:30ch}}
+</style></head><body><div id="bg"></div><div id="light"></div><canvas id="c" aria-hidden="true"></canvas>
+<nav class="nav"><b>Pathiq</b><a href="#s1">How it works</a><a href="#end">Pricing</a><a class="btn" href="#end">Start free</a></nav>
+<main><section id="hero"><div class="pin"><div><h1>Your lab, off paper.</h1><p class="lead">From the label on the tube to the signed report. Made for independent labs with a small team.</p><div class="cta"><a class="btn" href="#end">Start free</a><a href="#s1">Follow one sample</a></div></div></div></section>
+<section id="s1"><div class="pin"><div class="r"><p class="time">8:10, at the desk</p><h2>The right tube, every time.</h2><p class="lead">Choose the tests. Pathiq says which tubes to take, and adds up the bill.</p></div></div></section>
+<section id="s2"><div class="pin"><div><p class="time">8:14, before it leaves your hand</p><h2>A name on every tube.</h2><p class="lead">Print the sticker from your browser. Later, scan it to find the patient.</p></div></div></section>
+<section id="s3"><div class="pin"><img class="shot" id="i3" style="right:-3vw" src="entry.webp" alt="Pathiq, entering results: creatinine is marked high"><img class="phone sm" src="p-entry.webp" alt="Pathiq on a phone, entering results"><div class="t" style="--w:min(33vw,460px)"><p class="time">10:40, at the bench</p><h2>The odd result stands out.</h2><p class="lead">Every number is checked against the normal range while you type.</p></div></div></section>
+<section id="s4"><div class="pin"><img class="shot" id="i4" style="left:-3vw" src="report.webp" alt="A signed report in Pathiq"><img class="phone sm" src="p-patient.webp" alt="The signed report on a phone"><div class="r t" style="--w:min(33vw,460px)"><p class="time">11:05, one signature</p><h2>Signed, and locked.</h2><p class="lead">Only people allowed to sign can do it. After that, nobody types over a result.</p></div></div></section>
+<section id="s5"><div class="pin lit"><img class="phone" src="p-patient.webp" alt="The patient's own report on a phone"><div class="t" style="--w:min(30vw,430px)"><p class="time">11:06, on the patient's phone</p><h2>A report people can read.</h2><p class="lead">Send it on WhatsApp. No app, no password, and what is outside normal comes first.</p></div></div></section>
+<section id="end"><h2>Write it once. Pathiq carries it to the end.</h2><div class="three"><div><strong>Bring your own tests</strong><p>Start from 23 ready-made ones, or type in your own with your ranges and prices.</p></div><div><strong>Your letterhead</strong><p>Prints on plain paper, or in the empty space of paper you already have.</p></div><div><strong>The price is on the page</strong><p>No call needed to hear it. Try everything for 14 days first.</p></div></div><a class="btn" href="#hero">Start free</a><p class="small">Prototype to judge the idea. Words, price and pictures are not final. The patient and the results are made up.</p></section></main>
+<script type="module">
+import { THREE, makeTube, stage, ease, clamp, mix } from './lib/tube.js'; import { RoomEnvironment } from './lib/RoomEnvironment.js';
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = (i) => document.getElementById(i);
+await document.fonts.load('600 40px "Schibsted Grotesk"').catch(() => {});
+const { r, s, cam } = stage($('c'), { room: RoomEnvironment }); cam.position.z = 13;
+const main = makeTube({ label: true }); s.add(main);
+// Where the tube is at the start of every section: x (part of the half width), y, turn, lean, size, blood
+const K = [
+  { x: .46, y: -.1, ry: .5, rz: -.42, k: 1.55, b: 0 },
+  { x: -.44, y: 0, ry: 1.2, rz: .16, k: 1.4, b: .1 },
+  { x: .42, y: 0, ry: -.15, rz: -.12, k: 1.62, b: .82 },
+  { x: -.12, y: .2, ry: .1, rz: .1, k: 1.05, b: .82 },
+  { x: .14, y: .1, ry: -.2, rz: -.1, k: 1.05, b: .82 },
+  { x: .62, y: 0, ry: -.1, rz: .1, k: 1.15, b: .82 },
+  { x: .62, y: 6, ry: -.1, rz: .1, k: 1.15, b: .82 }];
+const secs = ['hero', 's1', 's2', 's3', 's4', 's5', 'end'].map($); const S = { p: 0 };
+function target() { const y = scrollY + innerHeight * .15; let i = 0; while (i < secs.length - 1 && secs[i + 1].offsetTop <= y) i++; if (i >= 6) return 6; return i + clamp((y - secs[i].offsetTop) / secs[i].offsetHeight); }
+function draw(now) {
+  const t = target(); S.p = calm ? Math.floor(t) : S.p + (t - S.p) * .12; const i = Math.min(5, Math.floor(S.p)), f = ease(clamp((S.p - i - .45) / .55)), a = K[i], b = K[i + 1], v = (n) => mix(a[n], b[n], f);
+  const half = Math.tan(cam.fov * Math.PI / 360) * 13, wide = half * cam.aspect, narrow = innerWidth < 800;
+  main.position.set(narrow ? v('x') * wide * .5 : v('x') * wide, narrow ? v('y') + 1.1 : v('y'), 0); main.scale.setScalar(v('k') * (narrow ? .6 : 1));
+  main.rotation.set(0, v('ry') + (calm ? 0 : Math.sin(now / 2600) * .06), v('rz') + (calm ? 0 : Math.sin(now / 3100) * .012));
+  main.setLevel(i === 1 ? mix(.02, .82, ease(clamp((S.p - 1) / .75))) : i > 1 ? .82 : 0); main.label.material.opacity = i < 1 ? 0 : i === 1 ? clamp((S.p - 1.72) / .2) : 1; main.label.visible = main.label.material.opacity > .01;
+  main.visible = !(narrow && i >= 3);  $('light').style.opacity = i >= 5 ? 1 : i === 4 ? ease(clamp((S.p - 4.42) / .2)) : 0;
+  document.querySelector('.nav').style.color = S.p > 4.55 ? '#0c2329' : '#fff'; r.render(s, cam); requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw); window.ready = true;
+</script></body></html>

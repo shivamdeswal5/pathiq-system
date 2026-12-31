@@ -80,7 +80,7 @@ Receives the report — not a system user in v1 beyond receiving a WhatsApp/emai
 - As a lab owner, I want to see which doctors send me patients, whose reports are late and who has stopped sending, so that I can keep them through good service. _(Changed 2026-12-24: commission removed, see the decision log.)_
 - As a lab owner, I want to record what another lab charges me for a test I send out, so that I know what is left.
 
-> **Decided 2026-12-24:** no doctor commission in any country. India's medical code (6.4.1, 6.4.2) bars doctors from taking it, including for diagnostic samples; a lawyer still has to confirm. The current code still has a commission ledger (B-083).
+> **Decided 2026-12-24:** no doctor commission in any country. India's medical code (6.4.1, 6.4.2) bars doctors from taking it, including for diagnostic samples; a lawyer still has to confirm. Removed from the code and the marketing site by 2026-12-30 (B-083).
 
 **Owner — Business management**
 - As a lab owner, I want to see my cost and profit per test, so that I know which tests are actually worth running in-house versus outsourcing.

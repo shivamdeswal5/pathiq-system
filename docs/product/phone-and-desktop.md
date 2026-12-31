@@ -1,6 +1,6 @@
 # Phone and computer: same job, different component
 
-_Researched 2026-12-23. **Approved by the founder the same day.** Built on 2026-12-24, except New sample in short steps: on a phone it is one page with the total and Register fixed at the bottom. Not tried on a real phone._
+_Researched 2026-12-23. **Approved by the founder the same day.** Built on 2026-12-24; New sample in three steps on 2026-12-30. Not tried on a real phone._
 
 **The rule:** a phone keeps every task, but not every component. For each part we ask "what does this person need first, standing up, with one thumb?"
 and pick the component for that. We do not shrink the computer version. Nothing a decision depends on (critical, abnormal, unpaid, late, amount) may be
@@ -65,7 +65,7 @@ both, side space 16. So titles and empty space shrink; reading text barely does;
 ## What was wrong with our first phone designs (fixed in the new ones)
 
 - **Today:** the first patient starts about 470 px down an 844 px screen and each takes about 175 px, so fewer than two show. Target: at least five.
-- **New sample:** the computer form in one long column. Needs steps.
+- **New sample:** the computer form in one long column. Now patient, tests, payment.
 - **Report:** the A4 page squeezed narrow, with the lab's address before the results.
 - **Menu:** at the top right, the hardest place for a thumb.
 - **Result entry, new look:** closest to right. Still needs the number keypad checked on a real phone.

@@ -25,7 +25,6 @@ erDiagram
     labs ||--o{ patients : "registers"
     labs ||--o{ reports : "accessions"
     labs ||--o{ referring_doctors : "tracks"
-    labs ||--o{ doctor_commission_ledger : "accrues"
     labs ||--o{ outsourced_tests : "dispatches"
     labs ||--o{ invoices : "bills"
     labs ||--o{ expenses : "incurs"
@@ -58,8 +57,6 @@ erDiagram
     %% 4. REFERRALS & OUTSOURCING
     %% ==========================================
     referring_doctors ||--o{ reports : "refers"
-    referring_doctors ||--o{ doctor_commission_ledger : "credited to"
-    reports |o--o{ doctor_commission_ledger : "generates"
     reports ||--o{ outsourced_tests : "outsources"
 
     %% ==========================================
@@ -461,8 +458,6 @@ Table referring_doctors {
   clinic text
   phone varchar(20)
   email varchar(255)
-  commission_type smallint [default: 0, note: '0=NONE, 1=PERCENTAGE, 2=FLAT']
-  commission_value decimal(10,2) [default: 0]
   notes text
   created_at timestamptz [default: `now()`]
   updated_at timestamptz [default: `now()`]
@@ -471,26 +466,6 @@ Table referring_doctors {
   Indexes {
     (lab_id, name)
     (lab_id, phone)
-  }
-}
-
-Table doctor_commission_ledger {
-  id uuid [pk]
-  lab_id uuid [not null, ref: > labs.id]
-  doctor_id uuid [not null, ref: > referring_doctors.id]
-  report_id uuid [ref: > reports.id]
-  amount decimal(10,2) [default: 0]
-  status smallint [default: 0, note: '0=PENDING, 1=SETTLED, 2=CANCELLED']
-  settled_at timestamptz
-  notes text
-  created_at timestamptz [default: `now()`]
-  updated_at timestamptz [default: `now()`]
-  version integer [default: 1]
-
-  Indexes {
-    (lab_id, doctor_id)
-    (lab_id, status)
-    (lab_id, report_id)
   }
 }
 
@@ -688,7 +663,7 @@ Table platform_payments {
   subscription_id uuid [ref: > tenant_subscriptions.id]
   provider varchar(30) [not null, note: 'RAZORPAY, STRIPE, MANUAL_UTR']
   provider_order_id varchar(100)
-  provider_payment_id varchar(100)
+  provider_payment_id varchar(100) [unique]
   amount_in_paise integer [not null]
   currency varchar(10) [default: 'INR']
   status varchar(30) [default: 'PENDING', note: 'PENDING, SUCCESS, FAILED, EXPIRED']
@@ -717,6 +692,16 @@ Table subscription_invoices {
   status varchar(30) [default: 'PAID']
   created_at timestamptz [default: `now()`]
   updated_at timestamptz [default: `now()`]
+}
+
+// What LabOS staff did. lab_id is on purpose not a foreign key: the line stays when the lab is gone.
+Table admin_actions {
+  id uuid [pk]
+  action varchar(40) [not null]
+  lab_id uuid
+  admin_email text [not null]
+  detail text
+  created_at timestamptz [default: `now()`]
 }
 
 Table webhook_events {
@@ -770,6 +755,6 @@ Table notification_logs {
 
 1. **UUID Primary Keys**: Every entity extends `BaseDomainEntity` utilizing UUIDs generated via `gen_random_uuid()` or TypeORM `@PrimaryGeneratedColumn('uuid')`.
 2. **Tenant Isolation via `lab_id`**: Every tenant-scoped entity carries a foreign key `lab_id UUID REFERENCES labs(id)`. The backend enforces it on every query. Row-level security only blocks access that bypasses the backend.
-3. **Integer Enum Mappers**: Domain enums (`RoleEnum`, `ReportStatusEnum`, `SampleStatusEnum`, `SexEnum`, `PaymentStatusEnum`, `CommissionTypeEnum`, `ExpenseCategoryEnum`, `NotificationChannelEnum`) are stored as compact `smallint` values in PostgreSQL via TypeORM `createEnumTransformer` value transformers.
+3. **Integer Enum Mappers**: Domain enums (`RoleEnum`, `ReportStatusEnum`, `SampleStatusEnum`, `SexEnum`, `PaymentStatusEnum`, `ExpenseCategoryEnum`, `NotificationChannelEnum`) are stored as compact `smallint` values in PostgreSQL via TypeORM `createEnumTransformer` value transformers.
 4. **Optimistic Concurrency Control**: All stateful aggregate roots include an auto-incrementing `version integer DEFAULT 1` column managed by TypeORM `@VersionColumn()`.
 5. **Auditable Soft Deletes**: Clinical entities (`patients`, `reports`, `test_panels`) feature `@DeleteDateColumn({ name: 'deleted_at' })` to guarantee medical audit history retention and avoid accidental data loss.

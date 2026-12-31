@@ -24,6 +24,7 @@ redrawn with it.
 - **A result is judged when the person leaves the box or presses Enter,** never while it is half typed: "7" on the way to 7,900 must not flash as critical, and the box must keep the cursor.
 - Small trend lines are scaled against the normal range, so a tiny change never looks like a crash. A past result always carries its date.
 - **Tubes only where someone handles a sample,** always with the tube's name written: large in New sample ("Take 3 samples"), small in Today (computer), in the open sample in Enter results and in an opened home visit.
+  In Today's table the line under the test starts with the doctor, without degrees, then the tube without amount and material ("Fasting: grey top") _(2026-12-30)_. When to take it and how to keep it are never left out.
   One exception, as our own picture: the rack on the sign-in page and the four tubes in the "no samples yet" and "all reports are out" messages. Never beside patients.
   None beside patients, in past visits, in the test list (the name is enough), in the row of waiting samples, or in Today's phone list, which has no room for the name.
 - Left out: glass, bright gradients, 3D.
@@ -45,7 +46,7 @@ redrawn with it.
 - The founder does not want the browser's default bar. On a computer: slim (6px visible in a 12px space, so it is easy to grab), rounded, grey `#7d9296`, `#0b6b78` under the mouse, no arrows, no track.
 - When a side panel or form is open, the page behind it does not scroll, so only one bar shows. The space for the bar is kept, so the page does not jump.
 - On phones and tablets, leave the bar to the device: it shows only while scrolling. Style it only for a mouse: `@media (pointer: fine)`. Firefox gets `scrollbar-width: thin`.
-- In the build this replaces the bar in `labOS-app/src/app/globals.css`, which is 6px wide in all and pale.
+- The top bar reaches the edge of the window and the page's scroll bar starts below it _(founder, 2026-12-30)_. Firefox cannot do this: there the bar starts at the top.
 
 ## Payment (from the founder's description of the brother's lab, 2026-12-24)
 
@@ -133,7 +134,7 @@ clean bench: white and quiet, with colour only when something needs attention.
 
 ## Rules
 
-1. **Open on the work.** Today's samples, soonest due first. No welcome page, no wall of numbers.
+1. **Open on the work.** Today's samples, soonest due first. No welcome page, no wall of numbers. The owner alone sees one small row with the day's money and counts _(2026-12-30)_.
 2. **Stay in one place.** Today's samples sit in a strip above the open one; Previous and Next stay on screen. On a phone the sample fills the screen.
 3. **Colour must mean something.** Red only for critical results; amber for high, low or late; green only for signed. Always with a word.
 4. **One clear next step.** One filled button per screen, always in view.

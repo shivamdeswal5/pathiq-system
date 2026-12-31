@@ -3,17 +3,31 @@
 Read this at the start of every session, on any computer. Update it at the end of every task.
 Keep it short and current: rewrite sections, and keep only the last ~10 session log entries.
 
-_Last updated: 2026-12-24 (session 27)_
+_Last updated: 2026-12-30 (session 31)_
 
 ## Where we are
 
 - **Stage:** product mostly built (~70k lines across 4 apps), with **zero paying customers**. Next goal: launch and sell.
-- **Current work:** building the approved redesign in `labOS-app`, screen by screen (Next steps, "Redesign"). Findings: `docs/refactoring-backlog.md`.
+- **Current work:** the redesigns of `labOS-app` and `labOS-admin` are built; only `labOS-web` has the old look (Next steps, "Redesign"). Findings: `docs/refactoring-backlog.md`.
+- **START HERE NEXT (founder, 2026-12-30): "tomorrow we will start the implementation of this".** This is the new marketing site, `labOS-web`. In this order:
+  1. Read `docs/marketing/redesign-brief.md`, `docs/marketing/proposal/` (`index.html`, and `story.html`, the chosen sketch; open through a local web server) and `docs/marketing/film-source/README.md`.
+  2. Put the real film into `story.html`: it plays with the scroll, and the tube the nurse lifts out becomes the 3D tube. Show it to the founder.
+  3. Then build the whole site in `labOS-web`, page by page, to the end without reminders. Name: Pathiq. Light page. No new tools without asking.
+  **Ask the founder these at the start (they asked for it on 2026-12-30), all in one go, with the advice:**
+  - Country order: Nepal, Nigeria and Sri Lanka first, then the Philippines? (advice: yes)
+  - Repair the four product gaps alongside the site: labs outside India, correcting a signed report, our own tax invoice with made-up company details, plan limits not enforced? (advice: yes)
+  - Can the brother's lab be filmed or photographed later, with written permission, to replace the Pexels clips? (advice: yes)
+  - May the apps change their name from LabOS to Pathiq together with the site? (advice: yes)
+  Known trap: a fully solid menu bar makes Chrome cut the bottom off the 3D layer (see the note in `story.html`).
+- **Found while checking claims:** a signed report cannot be amended in the app (only the backend can), though the app says it can; the patient AI summary has no screen either.
 - **Rules:** `CLAUDE.md`, which the founder keeps extending.
 
 ## Verified
 
-- **On the current code (2026-12-23):** `labOS-service`: 316 unit tests, `tsc`, lint, build (2026-12-24). `labOS-app`: 169 tests, `tsc`,
+- **On the current code (2026-12-30):** `labOS-app` 202 tests, `labOS-service` 352, types and lint of app, service and admin (1 known warning in the app), builds of all; the end-to-end script 65/65 against the local backend.
+- **Admin panel in Chrome, made-up data (2026-12-30):** every page at 390 and 1360 px without sideways scrolling; add a lab and its sign-in link, free days, pause and resume, a transfer refused, sent again and approved, delete practice records, open as the owner, edit a plan, a fault marked as fixed, lost connection, sign-out, and a lab owner refused. The Overview at 390, 820 and 1360 px, its filters and order, and its sums against the database.
+- **In Chrome at 390 and 1360 px, made-up data (2026-12-30):** New sample in steps (empty fields, Back, double tap, advance, next patient); the bill (three paper sizes as PDF, payment); the patient's page (critical, normal, wrong link, Hindi, PDF). The main pages do not scroll sideways.
+- **Earlier code (2026-12-23):** `labOS-service`: 316 unit tests, `tsc`, lint, build (2026-12-24). `labOS-app`: 169 tests, `tsc`,
   lint (1 known warning), production build (2026-12-24). `labOS-admin`, `labOS-web`: `tsc`, lint, production build. Migrations and seed run on an empty local database.
 - **In a browser with made-up data (2026-12-24), Chrome only:** sign-up, setup, sign-in; New sample (advance, full discount, empty fields, lost connection); stickers; results with critical values; signing; the patient's page; take payment; receipt; home visit from booking to check-in; adding a doctor, an expense and a test; saving the report design. 19 pages at 390, 720 and 1360 px: nothing overlaps or leaves the screen.
 - **Paging, payments, stickers, requests (2026-12-24, Chrome, made-up data):** page 2 of Today, bills and patients; an advance and a part payment both on the bill; four payments at once, one accepted; two stickers for glucose; a report opens with one request and a result saves with one; first load asks for four things, nothing twice; sign-out and sign-in.
@@ -34,6 +48,9 @@ data; it is rebuilt at launch, and Claude advised pausing it until then (founder
 
 ## Not yet verified
 
+- **Website sketch `story.html`:** steady 60 frames a second in Chrome on the founder's computer; not tried on a real phone, Firefox or Safari. The film is not in it yet. Country facts come mostly from secondary sources.
+- **Admin panel:** yearly plans in the monthly income (no lab has one), the password reset email, "Already paid" when adding a lab, a payment recorded without a report from the lab (screen only), early renewal on screen, more than 25 payments, a real phone, Firefox and Safari. Which labs to phone and the monthly income have no unit test (B-102).
+- **2026-12-30:** the bill on a real printer and roll, a real phone, WhatsApp from the bill, lost connection on the new screens, saving in Doctors, Tests, Settings, giving money back, the cash count; the marketing pages were built but not looked at.
 - **Session 27's screens:** cancelling a visit, sending someone else, error and loading states on screen, Letterhead paper with the new result rows, a test with choice buttons (no built-in test has choices).
 - **The new design:** a real phone, Firefox, Safari, printing on paper, sending an invite and accepting it, saving a send-out and its result, changing plan, cancelling a booking, paying commission, the password reset, two people at once, the admin page "Faults" on screen. The pop-ups for these were opened and checked for layout only.
 - **Sessions 17 to 21 in a browser:** ranges by age in the test editor, on entry, print, PDF and patient page, date of birth at registration, sign-up, sign-in, the split worklist, test picker and team list, live events, the critical result alert, critical limits in the test editor, the split result entry form (Enter, Ctrl+S, Ctrl+Enter), the worklist's status and buttons, the new PDF flags.
@@ -55,9 +72,9 @@ data; it is rebuilt at launch, and Claude advised pausing it until then (founder
 
 - **Already decided (keep unless there's a real reason):** modular monolith (no microservices); NestJS + TypeORM +
   Supabase; integer enums in the DB; Postgres only (founder, 2026-12-23); no doctor commission in any country (2026-12-24, still in the code: B-083).
-- **Open: first market.** The founder is leaning foreign-first. Claude's advice: not US/UK/EU first. Launch in India with
-  the pilot lab and validate one similar market (Nigeria, Kenya, Nepal or Bangladesh) with ~20 interviews. Waiting on the founder.
-- **Open: product name** (LabOS vs Pathiq).
+- **Website (founder, 2026-12-30):** the hybrid; light, not dark green; opens with real film of a blood draw that plays with the scroll. The two dark AI photos in the sketch go. `labOS-web` not started.
+- **Name (founder, 2026-12-30):** Pathiq for now; final name and logo later. The apps still say LabOS.
+- **Foreign countries:** the founder wants as many as possible. Proposed, waiting for a yes: Nepal, Nigeria, Sri Lanka, then the Philippines. Kenya is out (its law keeps health data in the country). See `docs/marketing/country-research.md`.
 - **Open: keep the AI features?** (B-008: patient data sent to a consumer API.) They now return "unavailable" until
   `GEMINI_API_KEY` and `GEMINI_MODEL` are set.
 
@@ -74,18 +91,21 @@ prices from about ₹4,999 a year, so ₹499 a month is not the cheapest; most l
 
 **Redesign: approved by the founder on 2026-12-24, now being built in `labOS-app`.** Rules, colours and sizes: `docs/product/design-direction.md`. Phone:
 `docs/product/phone-and-desktop.md`. Drawings: https://claude.ai/artifact/Q4iV2hPkUsvrMTs3FrmUPw (page "New design"; made-up data).
-- **Done in code (uncommitted):** theme and font, buttons, fields, panels, loading shapes, cut-text tip, menu (top bar, bottom bar, More, account), Today with due times (replaces dashboard and
+- **Done in code:** theme and font, buttons, fields, panels, loading shapes, cut-text tip, menu (top bar, bottom bar, More, account), Today with due times (replaces dashboard and
   `/accessions`), sent messages at `/messages`, error and not-found pages, clear error messages, no automatic resend of saves, results that save themselves (B-078), own error monitoring (B-087).
 - **Also done:** the app bar and page titles on every page, New sample, Enter results, sign-in, sign-up, setup, the patient's page on a phone.
 - **Built like the drawings, computer and phone (session 27):** Home visits, Patients, Today, Enter results, Report, and "Doctor told". Left out on purpose: "Repeated, same result" (B-073, needs a pathologist).
-- **New look but not the full drawing yet, in this order:** Doctors (B-081; remove commission, B-083), Billing (rest of B-082, B-086), Tests (B-084), Settings, the printed bill, the patient's own report, New sample in steps on a phone.
-- `labOS-admin` and `labOS-web` keep the old look; `scripts/check-shared-files.py` compares only `hooks` and `lib` until they follow.
-- **Done (uncommitted):** lists in pages (B-006, B-007, B-077), each payment kept (B-080), a sticker for each tube (B-092), fewer requests. `labOS-app` (`feature/ui-redesign`) and `labOS-service` (`develop`) changed together: **release both at the same time**. A database made before this needs the edited migrations (rule 10); the founder's local one is already converted.
+- **Also rebuilt in code (found 2026-12-30; written on 2026-12-24 after session 27's notes):** Doctors (commission gone from the app and the backend), Billing (cash count, money back, 7 days), Tests with sent-out tests, Settings in seven parts. Each opens on a computer with demo data; their forms, saving and phone layout are **not tested**, nor compared point by point with the drawings. B-081 to B-084 and B-086 in the backlog still say open: check each, then update.
+- **Finished 2026-12-30:** the printed bill (A4, A5, small roll), New sample in three steps on a phone, the patient's own page without AI text (B-085), commission text removed from `labOS-web`. Every drawn screen of the lab app now exists in code.
+- **`labOS-admin` redesigned 2026-12-30:** the lab app's look, an Overview page (income, to do, table of all labs), how much each lab uses LabOS, history of what we did, refusing a transfer. New table `admin_actions`: run the migrations. **Release service and admin together.** Next: `labOS-web`'s look, or the complete test (founder chooses).
+- The founder's local database keeps the unused commission table and columns (harmless).
+- `labOS-web` keeps the old look; `scripts/check-shared-files.py` compares its `components` once it follows.
+- **Done:** lists in pages (B-006, B-007, B-077), each payment kept (B-080), a sticker for each tube (B-092), fewer requests. `labOS-app` (`feature/ui-redesign`) and `labOS-service` (`develop`) changed together: **release both at the same time**. A database made before this needs the edited migrations (rule 10); the founder's local one is already converted.
 - Before real use: a pathologist approves ranges and patient sentences, a Hindi speaker the Hindi, a lawyer the commission and signing decisions; the fault webhook set (B-087).
 
 Twelve outside skills installed, in this project only; when to use each is in `docs/claude-code-tools.md`. The founder thinks the brother, who signs alone today, has no
 medical registration (not confirmed); the signing rule stays. Name and logo come after the redesign.
-**Demo to click through:** `scripts/start-local-demo.sh`, then http://localhost:3001 (18 made-up patients in every state; the sign-in is at the top of `scripts/create-local-demo-login.py`). First time only: `seed:run:pilot-demo`.
+**Demo to click through:** `scripts/start-local-demo.sh`, then http://localhost:3001 (lab app, 18 made-up patients in every state) and http://localhost:3002 (admin panel; the sign-ins are at the top of `scripts/create-local-demo-login.py`). First time only: `seed:run:pilot-demo`.
 
 0. **Small steps, each with types, lint and unit tests only** (founder, 2026-12-23: browser and end-to-end testing come once, at the end):
    1. Done: reading typed results (B-064).
@@ -116,11 +136,15 @@ medical registration (not confirmed); the signing rule stays. Name and logo come
 5. **Founder, before launch (deferred): have a lawyer confirm the report-signing rule.**
 6. Backend refactor step 1 (`reports`), per `docs/architecture/backend-refactoring-plan.md`.
 7. Small follow-up: invite link lifetime (B-035).
-8. Backend Phase 1: one trial-provisioning path (B-023), admin audit log (B-011, D-002), AI/PHI decision (B-008, B-025).
+8. Backend Phase 1: the rest of B-023, AI/PHI decision (B-008, B-025).
 9. Founder decisions: marketing-site claims (W-001); first market; product name.
 
 ## Session log
 
+- **2026-12-30 (31):** Marketing site: audit, proposal, three sketches, country research (Kenya is out), name Pathiq for now. The founder chose the hybrid; second sketch made (light, new tube). They want real film, so four Pexels clips were downloaded and looked at. Nothing built in `labOS-web`.
+- **2026-12-30 (30):** Today has a row for the owner only: received today, to collect, patients, home visits left, sent-out tests waiting; each opens its page. Checked in Chrome: numbers equal to Billing, Home visits and Tests, hidden from a pathologist, refused by the backend for a technician. In both apps the top bar reaches the edge of the window and the scroll bar starts below it (Chrome; Firefox cannot move the bar; Safari and Edge not tried). In Today's list the doctor now comes first, without degrees, then the tube in short ("grey top"); the open sample keeps the full words.
+- **2026-12-30 (29):** Redesigned the admin panel like the lab app and cleaned its backend. Found and fixed: a filled-in number could not be emptied, in both apps (B-099); looking at the list of labs started trials; a transfer that never arrived could not be refused. Then B-100: starting a plan is saved whole or not at all, checked on the local database with a forced failure and three approvals at once. **Local databases need the edited payments migration** (unique bank reference); the founder's is converted.
+- **2026-12-30 (28):** Founder committed and pushed all five repos. Ran the demo; Doctors, Billing, Tests and Settings turned out to be rebuilt already, so these notes were corrected. Then finished the lab app's redesign (bill, steps, patient's page) and removed commission from the marketing site. Found and fixed: normal urine results flagged as abnormal; a paid bill still shown as unpaid after registering. Both demo and end-to-end scripts repaired.
 - **2026-12-24 (27):** Founder asked whether the app matches the drawings; it did not on several pages. Built Home visits, Patients, Today, Enter results and Report as drawn, with the result line on screen and on paper, and a record of who told the doctor about a critical result. **Local databases need the edited migrations** (visit steps, `reports.critical_*`); the founder's is converted.
 - **2026-12-24 (26):** Lists sent in pages, payments as rows, a sticker for each tube, no repeated requests. Found and fixed: the first payment was deleted when the rest was paid; tab counts changed with the open tab; the profile was asked for twice and the plan list on every load. Not tried: label printer, commission payout, saving a send-out, two people at once in the browser.
 - **2026-12-24 (25):** Founder's review: app bar fixed in place, sign-in, sign-up and setup redrawn, payment made visible in New sample. First browser test of the redesign; fixed what it found (patient's report squashed on a phone, amount due ignoring an advance, "not saved" shown when nobody can know, a full discount left as unpaid). Added B-092, B-093.
@@ -128,8 +152,3 @@ medical registration (not confirmed); the signing rule stays. Name and logo come
 - **2026-12-24 (23):** Founder chose result line B. Redrew Enter results and Report with it, designed every remaining screen in one style, and left out doctor commission after research. Second pass over all of them, with loading screens. No app code changed.
 - **2026-12-23 (22):** Closed the leaked Supabase keys (D-001). Reviewed Claude Code tools: added the shadcn skill and `typescript-lsp`, rejected
   six others (`docs/claude-code-tools.md`). New standing rule 12 (writing style). Founder to do: turn off unused plugins in `/plugin`.
-- **2026-12-23 (21):** Age step 1 (B-071). Finished the frontend refactoring plan: lab app leftovers, marketing site, pattern rules, copy check.
-  Ranges by age, steps 2 and 3: chosen by the backend for each report, edited in the test editor.
-  Step 4: children's part of the pathologist's sheet, from two hospitals' documents.
-- **2026-12-23 (20):** Critical limits can be set in the test editor; review sheet for the pathologist from three published lists. Found B-070.
-- **2026-12-23 (19):** Critical results alert the lab's clinical staff when saved or corrected (B-062). Found B-069.

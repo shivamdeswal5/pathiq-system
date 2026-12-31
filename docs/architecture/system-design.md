@@ -144,7 +144,8 @@ If/when we reach a scale where noisy-neighbor performance or very large lab data
     controller and fails if an endpoint is missing from the table or differs, so each new endpoint forces a decision.
   - Signing (finalize, amend) also needs `Profile.canSignReports()`: PATHOLOGIST or OWNER **with** a medical council
     registration number. Checked in the handlers; a refusal is `ReportSignOffNotAllowedException` (403).
-  - LabOS staff: `SuperAdminGuard`, granted only by the `SUPER_ADMIN_EMAILS` allowlist (empty = nobody).
+  - LabOS staff: `SuperAdminGuard`, granted only by the `SUPER_ADMIN_EMAILS` allowlist (empty = nobody). Everything they change, and each time they open a
+    lab as its owner, is kept in `admin_actions` and read with `GET /billing/admin/tenants/:id/history`.
   - The lab app's own role checks only hide screens; they are not security. The app takes the role from the backend
     profile (`GET /labs/me`) and denies everything until it has loaded; there is no default role.
   - The report records its signer (`reports.finalized_by`); PDFs and previews print only that person.
@@ -162,7 +163,7 @@ If/when we reach a scale where noisy-neighbor performance or very large lab data
 
 - **`panels`** — config-driven test panel/section/parameter engine, packages, and onboarding templates
 - **`reports`** — patient info, filled results, print/PDF generation trigger, history/search, amendments, public share token
-- **`referrals`** — outsourced test tracking (send-out status, merge into final report) and referring-doctor tracking (commission ledger & settlement)
+- **`referrals`** — outsourced test tracking (send-out status, merge into final report) and referring-doctor tracking (patients sent, reports waiting, reports on time)
 - **`labs`** — tenant/lab profile, branding, team membership, credentials
 - **`notifications`** — WhatsApp/SMS/email report delivery (abstracted behind an interface with WhatsApp Cloud API and mock fallback)
 - **`billing`** — patient invoicing, line items breakdown, payment recording, operational expenses, financial analytics
@@ -237,7 +238,7 @@ This is what Sections 2 and 4 look like as an actual repo layout (aligned with `
       reports.module.ts               ← Root bounded context module
     /panels                           (same shape: features/panel/, features/package/, features/template/)
     /labs                             (same shape: features/lab/, features/profile/)
-    /referrals                        (same shape: features/doctor/, features/commission/, features/outsourced/)
+    /referrals                        (same shape: features/doctor/, features/outsourced/)
     /billing                          (same shape: features/invoice/, features/expense/, features/finance/)
     /notifications                    (same shape: features/send-notification/, features/resend-notification/)
     /collections                      (same shape: features/create-collection/, features/assign-phlebotomist/)

@@ -86,8 +86,8 @@ first and keep our own approach for the second.
   interface does not isolate the domain from the ORM. Tests can mock the concrete class just as easily.
   **Recommendation:** inject the concrete repository classes like the reference, module by module as each one is refactored.
   This removes ~130 `@Inject(...)` lines, ~20 files and 18 Symbols, and "go to definition" lands on real code.
-- **D2 – Reliable side effects.** Today `report.finalized` (commission, notification, realtime) is emitted in memory after
-  the save, so a crash loses commissions. **Recommendation:** a CLS-based `@Transactional()` (library `typeorm-transactional`,
+- **D2 – Reliable side effects.** Today `report.finalized` (notification, realtime) is emitted in memory after
+  the save, so a crash loses notifications. **Recommendation:** a CLS-based `@Transactional()` (library `typeorm-transactional`,
   compatibility to verify) plus, for side effects that matter (money, notifications), enqueue a pg-boss job **inside the same
   transaction**. Realtime UI events stay in memory. Not RabbitMQ and not a full outbox: too much for our size.
 - **D3 – Validation error format.** Structured `{ field, message }` errors make frontend forms simpler, but they change the

@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Pathiq home, second version</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="base.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<style>
+:root{--g:max(5vw,20px)}body{background:var(--ground)}
+.nav{color:var(--ink);transition:color .3s;padding:18px var(--g)}.nav.on-photo{color:#fff}.nav.solid{background:#eef3f3fb}/* never fully opaque: Chrome then cuts the canvas at the bottom */.nav.links-on-photo a:not(.btn){color:#fff}.nav a:not(.btn){text-underline-offset:5px}.nav a:not(.btn):hover{text-decoration:underline}
+#story{height:980vh;position:relative}#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.t{position:absolute;left:var(--g);top:50%;width:min(36vw,540px);will-change:opacity,transform;visibility:hidden}.t.w{color:#fff;top:auto;bottom:11vh}.t.w p{color:#dfe9ea}
+.t h1{font-size:clamp(50px,7.6vw,124px)}.t h2{font-size:clamp(40px,5vw,78px)}.t p{font-size:clamp(17px,1.4vw,21px);color:#40565c;margin:20px 0 0;max-width:34ch}.t .time{color:var(--teal);margin:0 0 14px}.w .time{color:var(--mint)!important}
+.cta{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:30px}
+.o{position:absolute;visibility:hidden;will-change:opacity,transform}
+#card{right:var(--g);top:50%;width:min(37vw,540px);background:#fff;border-radius:22px;padding:clamp(20px,2.6vw,38px);box-shadow:0 40px 80px -40px #06323a66}
+#card label{font-size:19px;font-weight:600;display:block}#card small{color:#52666c;font-size:16px}.in{display:flex;gap:16px;align-items:center;margin:16px 0 26px}
+#v{font:600 40px 'Schibsted Grotesk',sans-serif;width:150px;height:76px;padding:0 16px;border:2px solid #8ba0a4;border-radius:14px;background:#fff;color:var(--ink);transition:background .2s,border-color .2s}#v:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.high #v{background:#fff3dc;border-color:#b87d1a}#verdict{font-weight:600;font-size:21px;line-height:1.25}.high #verdict{color:#7a4a00}
+.line{position:relative;height:6px;border-radius:6px;background:#e4ecec;margin:0 11px}.zone{position:absolute;left:35%;width:30%;top:-5px;height:16px;border-radius:9px;background:#c4e4e3}#bar{position:absolute;top:0;height:6px;background:#e0a02f}#dot{position:absolute;top:-8px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--teal);transition:background .2s}.high #dot{background:#e0a02f}
+.ends{position:relative;height:24px;margin:14px 11px 0;font-size:15px;color:#52666c}.ends span{position:absolute;translate:-50%}
+#a4{right:12vw;top:9.5vh;height:104vh;border-radius:6px;box-shadow:0 50px 90px -40px #06323a77;max-width:none}
+#ph{left:57%;top:52%;height:min(80vh,760px);border-radius:40px;border:9px solid #0c2329;box-shadow:0 50px 90px -40px #06323a88;max-width:none}
+.after{position:relative;background:#fff;padding:clamp(80px,12vw,180px) var(--g)}.after h2{font-size:clamp(38px,5.4vw,86px);max-width:14ch}.after p{max-width:44ch;color:#40565c;font-size:19px;margin-top:20px}
+.day{margin-top:7vw;border-radius:18px;box-shadow:0 50px 100px -50px #06323a88;width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6vw}.two ul{list-style:none;padding:0;margin-top:26px}.two li{padding:16px 0;border-top:1px solid #d3dee0;font-size:19px}.two h3{font-weight:600;font-size:26px;letter-spacing:-.02em}
+.price{background:var(--ground)}.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:5vw;border-top:2px solid var(--ink)}.plans div{padding:26px 26px 10px 0}.plans b{display:block;font-size:clamp(40px,5vw,76px);font-weight:500;letter-spacing:-.04em}
+footer{background:var(--deep);color:#fff;padding:clamp(80px,10vw,150px) var(--g) 40px}footer h2{font-size:clamp(48px,9vw,150px)}footer p{color:var(--soft);font-size:15px;margin-top:9vw;max-width:80ch}
+@media(max-width:800px){.t,.t.w{width:auto;right:var(--g);top:auto;bottom:5vh}.t h1{font-size:56px}.t h2{font-size:40px}.t p{margin-top:12px}.cta{margin-top:20px}#card{left:var(--g);width:auto;top:80px}#card .in{margin:12px 0 20px}#v{width:120px;height:64px;font-size:32px}#a4{right:auto;left:var(--g);top:82px;height:auto;width:calc(100vw - 2*var(--g))}#ph{left:50%;height:52vh;top:37%}.two,.plans{grid-template-columns:1fr}.day{width:190%;max-width:none}.after{overflow:clip}}
+@media(max-width:800px) and (max-height:700px){.t h2{font-size:33px}#a4{width:62vw}#ph{height:44vh}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<nav class="nav" id="nav"><b>Pathiq</b><a href="#story">How it works</a><a href="#price">Pricing</a><a class="btn" href="#end">Start free</a></nav>
+<main><section id="story"><div id="stage"><canvas id="c" aria-hidden="true"></canvas>
+<div class="t"><h1>Your lab, off&nbsp;paper.</h1><p>From the label on the tube to a report the patient can read. Made for independent labs with a small team.</p><div class="cta"><a class="btn" href="#end">Start free</a></div></div>
+<div class="t w"><p class="time">8:10, in the chair</p><h2>It starts with trust.</h2><p>Someone holds out an arm. Everything after this has to be right.</p></div>
+<div class="t w"><h2>One tube.</h2><p>Follow it through the morning.</p></div>
+<div class="t"><p class="time">8:14, before it leaves your hand</p><h2>A name on every tube.</h2><p>Choose the tests. Pathiq lists the tubes to take and prints the stickers from your browser.</p></div>
+<div class="t"><p class="time">10:40, at the bench</p><h2>The odd result stands out.</h2><p>Every number is compared with the normal range while you type. Try it.</p></div>
+<div class="t"><p class="time">11:05, one signature</p><h2>Signed, and locked.</h2><p>Only people allowed to sign can do it. After that, nobody types over a result.</p></div>
+<div class="t"><p class="time">11:06, on the patient's phone</p><h2>A report people can read.</h2><p>Send it on WhatsApp with a click. No app, no password, and what is outside normal comes first.</p></div>
+<div class="o high" id="card" data-at="4"><label for="v">Serum creatinine</label><small>Normal is 0.7 to 1.3 mg/dL</small><div class="in"><input id="v" type="number" inputmode="decimal" step="0.1" min="0" max="20" value="2.4"><div id="verdict" aria-live="polite">High<br>1.1 above normal</div></div><div class="line"><i class="zone"></i><i id="bar"></i><i id="dot"></i></div><div class="ends"><span style="left:35%">0.7</span><span style="left:65%">1.3</span></div></div>
+<img class="o" id="a4" data-at="5" src="img/a4.webp" alt="A signed Pathiq report: HbA1c is marked high, the other lines sit in the normal zone"><img class="o" id="ph" data-at="6" src="p-patient.webp" alt="The same report on the patient's phone, with the results outside normal first">
+</div></section>
+<section class="after"><h2>The whole day on one screen.</h2><p>What is late, what is ready to sign, what came in and what is still owed. This is the real product, with made-up patients.</p><img class="day" src="img/day.webp" alt="The Today screen in Pathiq" loading="lazy"></section>
+<section class="after" style="padding-top:0"><div class="two"><div><h3>What it does today</h3><ul><li>23 tests ready to use, and your own beside them</li><li>Prints on your own letterhead</li><li>Bills, part payments and what is owed</li><li>Home visits, and tests sent to other labs</li></ul></div><div><h3>What it does not do yet</h3><ul><li>Connect to analyzers</li><li>Work without the Internet</li><li>Run several branches as one lab</li><li>Send emails or SMS by itself</li></ul></div></div></section>
+<section class="after price" id="price"><h2>The price is on the page.</h2><div class="plans"><div>Starter<b>₹499</b>a month</div><div>Growth<b>₹999</b>a month</div><div>Scale<b>₹1,999</b>a month</div></div><p>14 days free first. No call needed to hear the price.</p></section></main>
+<footer id="end"><h2>Your lab, off paper.</h2><div class="cta"><a class="btn" href="#story">Start free</a></div><p>Second sketch, for judging the idea. The two photos are AI-made stand-ins from the old site and must be replaced by real ones. Patients and results are made up.</p></footer>
+<script type="module" src="lib/story.js"></script></body></html>

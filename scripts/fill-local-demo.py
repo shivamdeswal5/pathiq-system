@@ -72,11 +72,16 @@ signed_in = call('POST', login.status['API_URL'] + '/auth/v1/token?grant_type=pa
 api = lambda method, path, body=None: call(method, API + path, body, {'Authorization': 'Bearer ' + signed_in['access_token']})
 
 # Signing needs a registered doctor; the number is made up and says so.
-api('PUT', f'/labs/members/{login.OWNER_PROFILE_ID}/registration', {'qualification': 'MD (Pathology)', 'councilRegistrationNumber': 'DEMO/0000'})
+api('PATCH', f'/labs/members/{login.OWNER_PROFILE_ID}', {'qualification': 'MD (Pathology)', 'councilRegistrationNumber': 'DEMO/0000'})
 for test, minutes in READY_AFTER.items():
     sql(f"UPDATE test_panels SET tat_minutes = {minutes} WHERE lab_id = '{LAB}' AND name = '{test}' AND tat_minutes IS NULL")
 
 sql(f"UPDATE test_panels t SET specimens = p.specimens FROM panel_templates p WHERE t.lab_id = '{LAB}' AND p.name = t.name AND t.specimens = '{{}}'")
+# A signed report keeps its own copy of the tests, so the practice reports signed before the tests had a sample need it there too.
+sql(f"""UPDATE reports r SET signed_panels = (
+  SELECT jsonb_agg(CASE WHEN jsonb_array_length(e.panel->'specimens') = 0 AND t.id IS NOT NULL THEN jsonb_set(e.panel, '{{specimens}}', to_jsonb(t.specimens)) ELSE e.panel END ORDER BY e.n)
+  FROM jsonb_array_elements(r.signed_panels) WITH ORDINALITY e(panel, n) LEFT JOIN test_panels t ON t.lab_id = r.lab_id AND t.name = e.panel->>'name')
+  WHERE r.lab_id = '{LAB}' AND r.signed_panels IS NOT NULL""")
 
 panels = {panel['name']: panel['id'] for panel in api('GET', '/panels')}
 doctors = sorted(doctor['id'] for doctor in api('GET', '/referrals/doctors'))

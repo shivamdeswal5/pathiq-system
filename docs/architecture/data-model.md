@@ -208,17 +208,6 @@ Formal audit record created when a finalized report is corrected or amended.
   - `clinic_name` (text, null)
   - `phone` (varchar(20), null)
   - `email` (text, null)
-  - `commission_type` (smallint: `0` = NONE, `1` = PERCENTAGE, `2` = FLAT)
-  - `commission_value` (decimal(10,2), default 0)
-  - `notes` (text, null)
-- **`doctor_commission_ledger`**:
-  - `id` (uuid, PK, BaseDomainEntity)
-  - `lab_id` (uuid, FK → labs.id)
-  - `doctor_id` (uuid, FK → referring_doctors.id)
-  - `report_id` (uuid, FK → reports.id, null)
-  - `amount` (decimal(10,2))
-  - `status` (smallint: `0` = PENDING, `1` = SETTLED, `2` = CANCELLED)
-  - `settled_at` (timestamptz, null)
   - `notes` (text, null)
 - **`outsourced_tests`**:
   - `id` (uuid, PK, BaseDomainEntity)
@@ -311,6 +300,11 @@ Formal audit record created when a finalized report is corrected or amended.
   - `tube_type` (smallint: `0` = EDTA, `1` = SERUM, `2` = FLUORIDE, `3` = CITRATE, `4` = URINE, `5` = OTHER)
   - `barcode` (varchar(100), optional pre-printed barcode scanned at collection)
 
+### `platform-billing`: `admin_actions`
+What LabOS staff did in the admin panel. Lines are only added, never changed.
+- `action` (varchar(40)), `lab_id` (uuid, not a foreign key: the line stays when the lab is gone), `admin_email`, `detail` (in words), `created_at`.
+- Row level security is on: only the backend reads it.
+
 ### `websockets` (bounded context: `websockets`)
 - **Architecture**: Ephemeral, state-free in-memory real-time router.
 - **Database Tables**: **None** (zero persistent DB footprint).
@@ -332,7 +326,7 @@ labs ──< patients ──< reports ──< report_values >── panel_parame
 │         │               │
 │         └──< collection_requests ──< collection_samples
 │
-labs ──< referring_doctors ──< doctor_commission_ledger >── reports
+labs ──< referring_doctors ──< reports
 labs ──< expenses
 labs ──< notification_logs
 ```
@@ -349,7 +343,7 @@ labs ──< notification_logs
 
 ---
 
-## 8. Single-Table Modular Migrations Inventory (22 Migrations)
+## 8. Single-Table Modular Migrations Inventory
 
 Every table has a dedicated, sequentially timestamped migration matching the `residency-backend` standard:
 
@@ -369,7 +363,6 @@ Every table has a dedicated, sequentially timestamped migration matching the `re
 | `1710000003004` | `reports` | `create-report-values-table` | `report_values` |
 | `1710000003005` | `reports` | `create-report-amendments-table` | `report_amendments` |
 | `1710000004001` | `referrals` | `create-referring-doctors-table` | `referring_doctors` |
-| `1710000004002` | `referrals` | `create-doctor-commission-ledger-table` | `doctor_commission_ledger` |
 | `1710000004003` | `referrals` | `create-outsourced-tests-table` | `outsourced_tests` |
 | `1710000005001` | `billing` | `create-invoices-table` | `invoices` |
 | `1710000005002` | `billing` | `create-invoice-items-table` | `invoice_items` |
@@ -377,4 +370,4 @@ Every table has a dedicated, sequentially timestamped migration matching the `re
 | `1710000006001` | `notifications` | `create-notification-logs-table` | `notification_logs` |
 | `1710000007001` | `collections` | `create-collection-requests-table` | `collection_requests` |
 | `1710000007002` | `collections` | `create-collection-samples-table` | `collection_samples` |
-
+| `1710000010002` | `platform-billing` | `create-admin-actions-table` | `admin_actions` |

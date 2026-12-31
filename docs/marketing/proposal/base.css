@@ -1,0 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap');
+:root{color-scheme:light;--deep:#06323a;--ink:#0c2329;--mint:#9fe0db;--ground:#eef3f3;--teal:#0b6b78;--soft:#a9cdd1}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{font:17px/1.5 'Schibsted Grotesk',system-ui,sans-serif;color:var(--ink);background:var(--ground);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-weight:500;letter-spacing:-.04em;line-height:.98;text-wrap:balance}
+a{color:inherit}img{max-width:100%;display:block}
+.nav{position:fixed;z-index:9;inset:0 0 auto;display:flex;align-items:center;gap:26px;padding:20px max(4vw,18px);color:#fff}
+.nav b{font-size:21px;letter-spacing:-.03em;margin-right:auto}.nav a{text-decoration:none;font-size:16px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--mint);color:var(--ink)!important;font-weight:600;text-decoration:none}
+.btn:focus-visible,a:focus-visible{outline:3px solid #f5bd4f;outline-offset:3px}
+@media(max-width:700px){.nav a:not(.btn){display:none}.nav .btn{min-height:44px;padding:0 16px}}

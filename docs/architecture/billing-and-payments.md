@@ -310,7 +310,7 @@ This payment architecture was designed as a **universal, enterprise-grade templa
    └───────────────────────────────────┬────────────────────────────────────┘
                                        │ Real API Contracts & DB Schemas Ready
                                        ▼
-   STEP 2: SUPER ADMIN PANEL (labOS-admin) [100% COMPLETED & VERIFIED]
+   STEP 2: SUPER ADMIN PANEL (labOS-admin) [BUILT; TRIED LOCALLY 2026-12-30]
    ┌────────────────────────────────────────────────────────────────────────┐
    │ • Tenant Directory (Active labs, trial countdown, read-only locks)     │
    │ • Offline UTR Verification & Manual Activation Tool (Payment Ledger)   │
@@ -404,7 +404,7 @@ In enterprise SaaS, plans are **never** arbitrary rows in a database table where
 
 | Plan Slug | Target Diagnostic Lab | Monthly INR | Yearly INR | Staff Limit | Samples/Mo | Key Entitlements |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`STARTER`** | Small 1–2 technician standalone lab | **₹499** | **₹4,990** | 2 Users | 500 | Barcode labels, A4 millimeter letterhead calibration, WhatsApp sharing, Referral ledger. |
+| **`STARTER`** | Small 1–2 technician standalone lab | **₹499** | **₹4,990** | 2 Users | 500 | Barcode labels, A4 millimeter letterhead calibration, WhatsApp sharing, referring doctors. |
 | **`GROWTH`** | Established lab with doctor network | **₹999** | **₹9,990** | 6 Users | 2,000 | All Starter + NABL 5.8 Reference Lab Send-Outs, Barcode scanner sync, Diagnostic P&L. |
 | **`SCALE`** | High-volume center with home riders | **₹1,999** | **₹19,990** | 20 Users | 10,000 | All Growth + home collections and priority support. |
 
@@ -614,8 +614,8 @@ In enterprise SaaS, plans are **never** arbitrary rows in a database table where
 
 #### Step-by-Step Notes (Two-Way Offline Bank Transfer):
 1. **Customer Submission (`SubmitOfflinePaymentHandler`):** Lab owner inputs their 12-digit UTR in `CheckoutReviewDialog`. The system verifies UTR uniqueness against prior payments, links it to the pending order, and marks `offlineStatus = 'PENDING_VERIFICATION'`.
-2. **Super Admin Ledger (`PaymentLedger` on `labOS-admin`):** Displays pending transfers with UTR, timestamp, lab name, and amount.
-3. **Manual Activation (`AdminManualActivationHandler`):** The administrator checks the bank statement, confirms it in the form and approves. The lab's own pending payment is settled (before 2026-12-23 it was refused as a duplicate, so no transfer could be approved), the plan is extended from the date already paid for when it is an early renewal, an invoice is recorded, and the lab's app is told live. Not yet one database transaction, and tax is recorded as 0 (B-058).
+2. **Payments page of `labOS-admin`, "To check":** the transfers labs reported, with UTR, day, lab and amount. If the money did not arrive, `POST /billing/admin/payments/:id/refuse` marks it as not received and frees the reference, so the lab can send it again; the admin tells the lab on WhatsApp (nothing is sent by itself).
+3. **Manual Activation (`AdminManualActivationHandler`):** The administrator checks the bank statement, confirms it in the form and approves. The lab's own pending payment is settled (before 2026-12-23 it was refused as a duplicate, so no transfer could be approved), the plan is extended from the date already paid for when it is an early renewal, an invoice is recorded, and the lab's app is told live. Since 2026-12-30 all of it, with the line in `admin_actions`, is one database transaction, and the unique index `UQ_platform_payments_provider_payment_id` lets a reference count once. Tax is recorded as 0 (B-058).
 
 ---
 

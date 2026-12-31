@@ -138,7 +138,7 @@ today's code that it removes. If you cannot, write the plain version. Two cases 
   missing (typed `| null`), and say what is missing in words.
 - **Logic out of the component**: calculations and filters are pure functions in a file beside it, with a unit test when a wrong
   answer would hurt someone (results, ages, money).
-- Files in `hooks/` and `lib/` copied between the apps must stay equal (`components/` again once all apps have the new design): change `labOS-app` first, copy, then run `python3 scripts/check-shared-files.py`.
+- Files in `components/`, `hooks/` and `lib/` copied between the apps must stay equal (labOS-web's `components/` once it has the new design): change `labOS-app` first, copy, then run `python3 scripts/check-shared-files.py`.
 
 ## 6. Access
 

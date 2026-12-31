@@ -9,7 +9,8 @@ import json, os, subprocess, sys, tempfile, time, urllib.error, urllib.parse, ur
 # Creates throwaway users and a lab in the LOCAL database only. Exit code 0 = all checks passed.
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-API = 'http://localhost:8080/api/v1'
+API = os.environ.get('SMOKE_API', 'http://localhost:8080/api/v1')
+assert API.startswith('http://localhost:'), 'local only'
 status = dict(
     line.split('=', 1) for line in subprocess.run(
         ['npx', '-y', 'supabase@2', 'status', '-o', 'env'], cwd=REPO_ROOT,
@@ -115,6 +116,10 @@ check('technician signs in with the new link', code == 200, f'{code} {tech_sessi
 tech = tech_session['access_token']
 code, _, _ = call('POST', API + f"/labs/members/{invited_tech['member']['id']}/invite-link", {}, tech)
 check('technician cannot create invite links (403)', code == 403, str(code))
+code, _, _ = call('GET', API + '/billing/day-summary', token=tech)
+check('technician cannot see the day in numbers (403)', code == 403, str(code))
+code, day, _ = call('GET', API + '/billing/day-summary', token=owner)
+check('owner sees the day in numbers', code == 200 and {'receivedToday', 'toCollect', 'patientsToday', 'visitsLeft', 'sentOutWaiting'} == set(day), f'{code} {day}')
 
 # 5. Owner seeds a panel; technician registers a patient, creates a report, enters results
 code, templates, _ = call('GET', API + '/panels/templates/all', token=owner)
@@ -238,8 +243,10 @@ check('send-outs show the real patient and report number', code == 200 and liste
       and listed['data'][0]['reportNumber'] == report['reportNumber'] and listed['data'][0]['courierName'] == 'Fast Courier', f'{code} {listed}')
 code, empty, _ = call('PATCH', API + f"/referrals/outsourced/{sent['id']}/status", {'status': 'RECEIVED'}, tech)
 check('a send-out cannot be received without a result (400)', code == 400, f'{code} {empty}')
-code, _, _ = call('PATCH', API + f"/referrals/outsourced/{sent['id']}/status",
-                  {'status': 'RECEIVED', 'resultSummary': 'Vitamin D 14.2 ng/mL low'}, tech)
+received = {'status': 'RECEIVED', 'resultSummary': 'Vitamin D 14.2 ng/mL low'}
+code, _, _ = call('PATCH', API + f"/referrals/outsourced/{sent['id']}/status", received, tech)
+check('a result from another lab needs the name check (400)', code == 400, str(code))
+code, _, _ = call('PATCH', API + f"/referrals/outsourced/{sent['id']}/status", {**received, 'isNameChecked': True}, tech)
 _, page, _ = call('GET', share_url)
 _, printed = read_pdf(share_url + '/pdf')
 check('the patient sees the referral lab result, on the page and the PDF',
@@ -283,11 +290,11 @@ check('a signature cannot be a link (400)', code == 400, str(code))
 code, saved, _ = call('PUT', API + '/labs/me', {'signatureUrl': PIXEL}, path_token)
 _, signed_pdf, _ = call('GET', API + f"/reports/{report['id']}/pdf", token=path_token, raw=True)
 check('the signer saves a signature, and the PDF prints it', code == 200 and signed_pdf.count(b'/Subtype /Image') > pdf.count(b'/Subtype /Image'), f'{code}')
-registration = API + f"/labs/members/{me['id']}/registration"
-code, _, _ = call('PUT', registration, {'councilRegistrationNumber': 'X'}, tech)
-other_code, _, _ = call('PUT', registration, {'councilRegistrationNumber': 'X'}, stranger)
+registration = API + f"/labs/members/{me['id']}"
+code, _, _ = call('PATCH', registration, {'councilRegistrationNumber': 'X'}, tech)
+other_code, _, _ = call('PATCH', registration, {'councilRegistrationNumber': 'X'}, stranger)
 check('only the owner of the same lab can correct a registration number', (code, other_code) == (403, 404), f'{code} {other_code}')
-code, corrected, _ = call('PUT', registration, {'councilRegistrationNumber': 'TEST/R/2'}, owner)
+code, corrected, _ = call('PATCH', registration, {'councilRegistrationNumber': 'TEST/R/2'}, owner)
 check('the owner corrects a registration number, nothing else changes',
       code == 200 and corrected['councilRegistrationNumber'] == 'TEST/R/2' and corrected['signatureUrl'] == PIXEL, f'{code}')
 
